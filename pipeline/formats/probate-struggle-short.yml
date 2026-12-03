@@ -1,0 +1,84 @@
+name: probate-struggle-short
+one_line: One struggle, named precisely enough that the reader feels seen, then relieved.
+length: 550-750 words
+family: guide
+
+mechanism: |
+  Probate is not a search-volume niche, it is an emotional-state-at-a-moment
+  niche. The reader is two to eight weeks past a death. They are not comparing
+  agents. They are sitting with a house they did not ask for, a sibling who
+  disagrees, and a court process nobody explained. They search one specific
+  worry at 11pm, in their own words, not in industry words.
+
+  So the format's whole job is recognition before information. A piece that opens
+  with "Probate is the court-supervised process by which..." loses them in one
+  line, because it answers a question they did not ask in language they do not
+  use. A piece that opens with their exact sentence earns the next four hundred
+  words.
+
+  Relief, not reassurance. Reassurance says it will be fine. Relief names the
+  next concrete action and who does it. Grieving people cannot hold abstractions;
+  they can hold one next step.
+
+beats:
+  - job: Say their sentence back to them
+    detail: >
+      Open with the worry in the reader's own words, as they would type it. No
+      definitions, no "if you are reading this", no condolences. One or two
+      sentences. This beat is the whole conversion mechanism.
+    length: 1-2 sentences
+
+  - job: Concede the hard part immediately
+    detail: >
+      Name the genuinely bad news about their situation before any good news.
+      Earns the right to be believed later. Skipping this reads as a sales page.
+    length: 2-3 sentences
+
+  - job: Give the one fact that changes their picture
+    detail: >
+      Exactly one. The fact most likely to be news to them, sourced and dated.
+      Not a list. A list signals you do not know which fact matters, which is
+      the opposite of expertise.
+    length: 1 short paragraph
+
+  - job: Make it local and specific
+    detail: >
+      The county-level reality: which court, what it actually takes here, how
+      this differs across Alameda, Contra Costa and San Joaquin. This is the
+      beat no national content can write, and it is the whole moat.
+    length: 1-2 paragraphs
+
+  - job: Name the next physical action
+    detail: >
+      One thing they can do this week, stated so plainly they could do it after
+      reading once. Who to call, what document to find, what question to ask.
+    length: 2-4 sentences
+
+  - job: Offer the low-commitment door
+    detail: >
+      Not "contact me for a consultation". An offer sized to someone who is not
+      ready to hire anyone: answer one question, no appointment. The ask must be
+      smaller than the reader's current capacity for decisions.
+    length: 1-2 sentences
+
+proof_obligations:
+  - Every figure carries its source and its date on the page (llms.txt promise).
+  - Court timelines and fee statements get a statute or county-court citation.
+  - Tax statements say plainly that they are not tax advice and name the code section.
+  - No figure that is not in pipeline/data/figures.json.
+
+hard_rules:
+  - Never open with a definition.
+  - Never open with condolences; it reads as a form letter from a stranger.
+  - One struggle per piece. Two struggles means two pieces.
+  - Never imply urgency the situation does not have. Manufactured urgency against
+    a grieving reader is the fastest way to lose a licence and deserve to.
+  - No stock phrases: "navigate", "peace of mind", "difficult time", "we're here
+    for you", "seamless".
+
+fails_when:
+  - The reader is an investor, not an heir. They want numbers first, not recognition.
+  - The estate is simple and fully in trust. There is no struggle to name.
+  - The reader is the attorney. Write to them as a peer, not as the bereaved.
+
+cta_placement: end only, once, low-commitment
