@@ -1,0 +1,48 @@
+{
+  "base_url": "https://myrealtoraye.github.io/neighborhood-reports/",
+  "ga4_id": "G-RH26GMRZ5T",
+  "author": "Alex Bradeis",
+  "brokerage": "eXp Realty",
+  "dre": "02244910",
+  "design_system": "Orca Sunset, locked 18 October 2026",
+  "fonts_href": "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Titan+One&family=Graduate&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap",
+  "footer_html": "<p>Written by <a href=\"https://myrealtoraye.github.io/neighborhood-reports/about/\">Alex Bradeis</a>, REALTOR, eXp Realty, CA DRE #02244910. Serving Alameda, Contra Costa, and San Joaquin counties.</p>",
+  "families": {
+    "guide": {
+      "schema": [
+        "Article",
+        "BreadcrumbList",
+        "Agent"
+      ],
+      "crumb": [
+        "Local Guides",
+        "guides/"
+      ],
+      "self_canonical": true
+    },
+    "short": {
+      "schema": [
+        "Agent"
+      ],
+      "crumb": [
+        "Neighborhood Reports",
+        "short/"
+      ],
+      "self_canonical": false,
+      "note": "canonicalised to the matching city/neighborhood page; syndication source for Substack, not an indexable page"
+    },
+    "answer": {
+      "schema": [
+        "Article",
+        "BreadcrumbList",
+        "FAQPage",
+        "Agent"
+      ],
+      "crumb": [
+        "Answers",
+        "answers/"
+      ],
+      "self_canonical": true
+    }
+  }
+}

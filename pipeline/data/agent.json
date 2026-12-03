@@ -1,0 +1,79 @@
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "RealEstateAgent",
+    "Person"
+  ],
+  "@id": "https://myrealtoraye.github.io/neighborhood-reports/about/#agent",
+  "name": "Alex Bradeis",
+  "jobTitle": "Real Estate Agent",
+  "url": "https://myrealtoraye.github.io/neighborhood-reports/about/",
+  "image": "https://myrealtoraye.github.io/neighborhood-reports/img/alex-bradeis.webp",
+  "email": "alex.bradeis@exprealty.com",
+  "telephone": "+1-209-715-8657",
+  "worksFor": {
+    "@type": "Organization",
+    "name": "eXp Realty"
+  },
+  "memberOf": {
+    "@type": "Organization",
+    "name": "National Association of REALTORS"
+  },
+  "identifier": {
+    "@type": "PropertyValue",
+    "propertyID": "CA DRE",
+    "value": "02244910"
+  },
+  "areaServed": [
+    {
+      "@type": "AdministrativeArea",
+      "name": "Alameda County, California"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "Contra Costa County, California"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "San Joaquin County, California"
+    },
+    {
+      "@type": "Place",
+      "name": "East Bay"
+    },
+    {
+      "@type": "Place",
+      "name": "San Francisco Bay Area"
+    }
+  ],
+  "knowsAbout": [
+    "East Bay real estate",
+    "San Francisco Bay Area neighborhoods",
+    "home values",
+    "property taxes",
+    "documentary transfer taxes",
+    "relocation",
+    "buying a home",
+    "selling a home",
+    "mortgage rates"
+  ],
+  "sameAs": [
+    "https://www.zillow.com/profile/alex-bradeis7",
+    "https://www.linkedin.com/in/alex-bradeis-639130183",
+    "https://alexbradeis.expportal.com",
+    "https://myrealtoralexbradeis.substack.com",
+    "https://eastbayalexbradeis.substack.com",
+    "https://baybayarea.substack.com",
+    "https://sanfrancisgo.substack.com",
+    "https://www.instagram.com/myrealtoralexbradeis",
+    "https://www.instagram.com/yourrealestateagentalex",
+    "https://www.instagram.com/myrealestateagentalex",
+    "https://www.instagram.com/yourrealtoralexbradeis",
+    "https://www.instagram.com/ailexbradeis",
+    "https://www.instagram.com/contracostabaybay",
+    "https://www.instagram.com/alamedabaybay",
+    "https://www.instagram.com/sanjoaquinbaybay",
+    "https://www.tiktok.com/@myrealtoralexbradeis",
+    "https://www.threads.com/@myrealtoralexbradeis"
+  ]
+}
