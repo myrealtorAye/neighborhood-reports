@@ -1,0 +1,150 @@
+name: numbered-card-metronome
+one_line: >-
+  A countable promise delivered on a fixed beat, where each card is an identical
+  template and the credibility sits in a badge rather than in anything said.
+
+# ---------------------------------------------------------------- provenance
+donor:
+  kind: short-form vertical video, screen-recorded from Instagram
+  measured: 2026-12-04
+  runtime_s: 15.8
+  items: 10
+  seconds_per_item: 1.58
+  narration: none
+  performance: UNKNOWN
+  performance_note: >-
+    No view count, no channel median, no outlier multiple was supplied with this
+    donor. Per the deconstruct rule, that makes this a spec built on taste, not
+    on measured performance. It is usable as a shape; it is NOT evidence the
+    shape works. Run discover on the source account before treating it as proven.
+
+mechanism: >-
+  A number in the hook converts an open-ended watch into a countdown, and the
+  viewer stays to resolve it. The fixed 1.5s beat removes the decision to keep
+  watching - there is never a moment long enough to leave in. Each card carries
+  its own third-party proof (a star count), so persuasion never depends on the
+  speaker, which is why the piece survives with the sound off. The format
+  trades depth for completion: nobody learns anything about item 4, but they
+  reach item 10.
+
+# --------------------------------------------------------------------- beats
+beats:
+  - job: State the countable promise
+    detail: >-
+      A number and a payoff in one line, over a background that is visibly
+      low-fi and domestic. The contrast against the slick cards that follow is
+      doing trust work - it reads as a person sharing, not a brand publishing.
+    length: ~2s
+
+  - job: Deliver item N on the beat
+    detail: >-
+      Identical template every time: ordinal badge, name, third-party proof
+      marker, then a visual of the thing's output. Nothing is explained. The
+      template never varies, which is what makes the beat feel like a metronome
+      rather than a slideshow.
+    length: ~1.5s, repeated N times
+
+  - job: End on the last item
+    detail: >-
+      The countdown's completion IS the ending. No summary, no sign-off.
+    length: 0s
+
+proof_obligations:
+  - Every card must carry a proof marker the viewer can verify independently.
+    A number they could go and check is the entire persuasive load.
+  - The proof marker must be the same type on every card. Mixing kinds breaks
+    the template and the viewer starts reading instead of scanning.
+
+hard_rules:
+  - Never narrate. The format's reach depends on working with sound off.
+  - Never vary the per-card duration. Variation reintroduces the decision to leave.
+  - Never explain an item. Explanation breaks the beat and the countdown stalls.
+  - The number in the hook must equal the number of cards delivered. Breaking
+    the count is the one unrecoverable failure.
+  - Proof markers decay. This donor's own numbers were stale within weeks -
+    every one understated by 1.3x to 4.5x. Date-stamp them on screen or re-pull
+    before publishing.
+
+fails_when:
+  - The subject needs explaining rather than listing. Anything where item 4 is
+    useless without context loses everything this format gains.
+  - No verifiable per-item proof marker exists. Without it each card is an
+    assertion and the format is just fast text.
+  - The audience is deciding rather than browsing. A countdown rewards
+    completion, not consideration.
+  - The topic is emotionally heavy. A metronome reads as flippant against
+    subject matter the viewer is inside of rather than shopping for.
+
+cta_placement: none in the donor; the format spends its whole runtime on delivery.
+
+# -------------------------------------------------------------- applications
+# What the format needs, translated: a countable promise, and a per-card number
+# the viewer could independently check. The star count is the load-bearing part.
+# Our equivalent is a real figure out of the published reports.
+applications:
+  fits:
+    - title_shape: "10 East Bay neighborhoods where the median is still under $1M"
+      card: neighborhood name + median sale price + days on market
+      proof_marker: the median, dated, sourced to the matching report page
+      why_it_fits: >-
+        Browsing audience, nothing needs explaining, and every card carries a
+        number the viewer can check against the linked report. Same persuasive
+        shape as the star count.
+      lead_gen: >-
+        The countdown delivers value with no ask; the report page is where the
+        ask lives. One link, named once, pointing at the family of pages that
+        already exists.
+
+    - title_shape: "12 Bay Area ZIPs where homes sold under asking last quarter"
+      card: ZIP + percent under ask + count of sales
+      proof_marker: percent under ask, dated
+      why_it_fits: Pure data, scannable, silent, and verifiable per card.
+
+    - title_shape: "10 things a probate sale pays for before anyone inherits a dollar"
+      card: cost line + a dollar figure or a statutory reference
+      proof_marker: the figure, each one verified before it is spoken
+      why_it_fits: >-
+        Countable, and every card is a number. This is the one probate topic
+        that fits, because it is a LIST of costs rather than an emotional state.
+      caution: >-
+        Statutory figures must be verified first - see the verification list in
+        pipeline/content/probate/_plan.md. A wrong number on a card is worse
+        here than in prose, because the format presents it as checkable fact.
+
+  does_not_fit:
+    - subject: the twelve probate struggles in pipeline/content/probate/_plan.md
+      why: >-
+        Fails three of this format's own fails_when conditions at once. Each
+        struggle needs explaining, there is no verifiable per-item number, and
+        the audience is deciding rather than browsing. A 1.5s metronome against
+        "someone is living in the house and will not leave" reads as flippant
+        to a viewer who is inside that problem. Those belong in a
+        one-struggle-per-piece format, not this one.
+
+# ------------------------------------------------------------------- rebuild
+rebuild:
+  elements:
+    - element: hook card, large text over a blurred live-action background
+      tool: kajisho5/ffmpeg-skill
+      note: drawtext over a filmed plate; deterministic, no model
+    - element: 10 identical cards, ordinal badge + name + proof marker
+      tool: kajisho5/ffmpeg-skill
+      note: one drawtext template driven from a CSV, one row per card
+    - element: per-card output visual
+      tool: none - screen-captured from the real thing
+    - element: fixed 1.5s beat and assembly
+      tool: kajisho5/ffmpeg-skill
+      note: concat demuxer with a constant duration per segment
+    - element: polish pass, if the cards read as flat
+      tool: Tejashmakwana/motionmaxxing
+    - element: export check before publish
+      tool: echris6/motion-video-kit
+  not_needed:
+    - generated b-roll - every visual is a real screen capture
+    - TTS or voiceover - the format is silent by design
+    - motion-graphics engine - the cards are static with hard cuts
+  audited: false
+  audit_note: >-
+    No tool above has been read yet. ffmpeg-skill is the only one the mechanical
+    stack actually requires; audit that one first, since the rest are optional
+    polish.

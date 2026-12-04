@@ -57,12 +57,24 @@ around that is not on the table.
    actual subject matter. The spec should read as useful to someone in a
    different industry.
 
+8. **List the elements, then the stack.** Break the donor into production
+   elements — text cards, caption burn-in, cuts, reframe, motion graphics,
+   voiceover, b-roll, music, grade — and name a tool per element from
+   `rebuild-stack.md`. Element first, tool second; a tool chosen before the
+   element is a tool looking for a job.
+
+   Prefer deterministic tools for anything the donor **filmed**, and generative
+   ones only for what it **created**. Say which elements need no tool at all.
+   Mark the block `audited: false` until the tools have actually been read.
+
 ## Output
 
 A YAML spec in `pipeline/formats/<name>.yml` with: `name`, `one_line`,
 `mechanism`, `beats` (each with `job`, `detail`, `length`), `proof_obligations`,
-`hard_rules`, `fails_when`, `cta_placement`. See
-`pipeline/formats/probate-struggle-short.yml`.
+`hard_rules`, `fails_when`, `cta_placement`, and `rebuild` (elements, tool per
+element, `not_needed`, `audited`). See
+`pipeline/formats/probate-struggle-short.yml` for the format half and
+`rebuild-stack.md` for the element-to-tool table.
 
 Then log the donor in `pipeline/sources/<slug>.md`: URL, date pulled, who made
 it, why it is believed to work, and the measured structure. Research notes, never
