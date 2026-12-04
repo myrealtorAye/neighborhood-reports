@@ -1,90 +1,82 @@
-# reverse — reverse-engineer what already works
+# format-lab
 
-Free. No API key, no account, no paid service. Python standard library only.
-Two standalone scripts; lift either one out on its own.
+Find the format that already works. Pour your own topic into it.
 
-## Why
+Four skills, no API keys, no accounts, no paid services. Everything runs on your
+own machine and nothing phones home.
 
-A transcript is worth one article. A *format* is worth every article after it.
-These scripts measure structure so it can be compared across many pieces, which
-is the only way to tell what actually works from what you happen to like.
+```
+transcript    get usable text out of any video, with a quality grade
+fingerprint   measure the structure that made it work
+cover         measure the thumbnail the way a feed shows it
+deconstruct   turn a confirmed pattern into a reusable format spec
+```
 
-**One fingerprint tells you nothing.** Thirty fingerprints sorted by views tell
-you which structural properties travel with performance. That is the whole
-method. Budget for volume from the start.
+## Install
 
-## The split, and why
+```bash
+/plugin marketplace add /path/to/this/directory
+/plugin install format-lab
+```
 
-    fetch.py        runs on a NORMAL machine (laptop, home connection)
-    fingerprint.py  runs anywhere, including a cloud container
+Then, once:
 
-YouTube blocks datacenter and VPN addresses with a CAPTCHA. From an ordinary home
-connection, reading a public caption track is free and unremarkable. From a cloud
-container it is not, and should not be made to work. So the fetch stays on your
-side; everything after it is portable.
+```bash
+pip install yt-dlp faster-whisper pillow numpy
+# plus ffmpeg:  brew install ffmpeg   |   apt install ffmpeg
+```
 
-## 1. Get the transcript — free
+Every dependency is optional per skill - `fingerprint` is pure standard library
+and needs none of them.
 
-    pip install yt-dlp
-    python3 reverse/fetch.py https://youtu.be/VIDEO_ID -o out/
+## The method
 
-Writes `out/VIDEO_ID.transcript.json` with cues plus title, channel, duration and
-view count. The view count is the part that matters later.
+1. Collect videos in your niche that beat **their own channel's median**. Raw
+   view counts rank channel size, not ideas.
+2. `transcript` each one. Check the grade.
+3. `fingerprint` them to a CSV. Sort by views. Look for the column that moves.
+4. `cover` the same videos into the same sheet. Structure and packaging are
+   different levers; you cannot tell which one moved without both columns.
+5. `deconstruct` the pattern that survives into a format spec.
+6. Write your own topic into the spec. Publish. Measure. Repeat.
 
-**If that is blocked**, no tooling needed: open the video, `...` -> Show
-transcript, select all, copy, paste into a `.txt`. `fingerprint.py` reads that
-format natively. Twenty seconds, and it is the most reliable route there is.
+Four videos per channel minimum before you conclude anything. Below that, the
+median you are comparing against is noise.
 
-## 2. Measure it
+## Two things this is strict about
 
-    python3 reverse/fingerprint.py out/VIDEO_ID.transcript.json
-    python3 reverse/fingerprint.py pasted.txt --title "..." --views 412000
+**Structure is reusable. Content is not.** `deconstruct` records beats, pacing,
+where the turn lands and where the ask sits. It never records the donor's
+sentences, and it refuses to run without a written reason the donor works and a
+`fails_when` section. The point is to learn the shape, not to rewrite somebody
+else's video.
 
-Accepts the JSON from `fetch.py`, WebVTT, SRT, or a pasted transcript panel.
+**The data carries its own quality grade.** YouTube auto-captions have no
+punctuation, and on matched text - same words, punctuation the only difference -
+the question rate reads 0.52/min punctuated and **0.0** unpunctuated. So
+`transcript` measures sentence marks per 100 words, grades the result, falls
+back to local Whisper when the captions are too raw, and `fingerprint` prints a
+warning rather than quietly reporting a number it cannot stand behind.
 
-What comes out:
+## What these tools cannot tell you
 
-| | |
-|---|---|
-| `wpm` | pace |
-| `hook_15s_*` | words in the first 15s; does it carry a question, a number, "you" |
-| `beats`, `median_beat_s` | how often the subject actually changes |
-| `you_to_i_ratio` | audience-facing vs speaker-facing. The strongest single signal in direct-response |
-| `questions_per_min` | punctuated, and a second count that catches unpunctuated captions |
-| `numbers_per_min` | specificity; counts "thirty trillion" as well as "30" |
-| `struggle_to_relief` | how much of the piece names the problem vs resolves it |
-| `first_ask_pct` | how far in the first ask lands |
-| `longest_no_question_s` | the longest stretch with nothing to re-engage the viewer |
-| beat table | per beat: start, length, keywords, struggle and relief hits |
+They measure the words and the pixels. They do not know why a video worked.
+Thumbnail, timing, the channel's existing audience and plain luck are not in
+this data and are often larger than structure. A pattern found across eight
+videos is a hypothesis for your next upload, not a rule. Say so when you present
+one.
 
-## 3. Do it at volume
+`face_like_pct` in `cover` is a skin-tone heuristic, not face detection - it
+counts wooden floors and tan walls. `text_like_pct` is fooled by heavy grain.
+Both are labelled in the tool's own output.
 
-    python3 reverse/fingerprint.py out/*.transcript.json -q --csv fingerprints.csv
+## Related
 
-Open the CSV, sort by views, look down the columns. Properties that cluster at
-the top are the format. Properties that do not are your taste.
+[`Jakeschincariol/youtube-agent-skill`](https://github.com/Jakeschincariol/youtube-agent-skill)
+is the complement to this and worth installing alongside it: 21 named hook
+formulas, an edit decision list, a retention-export reader, chapters, and an
+outlier ranker. It consumes transcripts but cannot fetch one, never opens the
+thumbnail image, and classifies against a fixed formula list rather than
+learning a new one - which is the three gaps this fills.
 
-Thirty videos on one topic is a usable sample. Ten is a hunch.
-
-## 4. Turn the numbers into a format spec
-
-The numbers say *what* the structure is, not *why* it works. That judgement is
-the `deconstruct` skill (`.claude/skills/deconstruct/SKILL.md`), which writes a
-spec into `pipeline/formats/`.
-
-**Structure only, never content.** No sentences, no phrasings, no facts, no
-numbers from the donor. If the spec could be rearranged back into the original,
-it is too close. Keeping the donor's words out is exactly what makes the format
-reusable instead of borrowed.
-
-## Known limits
-
-- Segmentation is unsupervised lexical novelty. Tested against a fixture with
-  known boundaries: it lands within a cue or two, one exactly. Approximately
-  right, not exact.
-- Auto-captions have no speaker labels, so a two-person interview reads as one
-  voice. `you_to_i_ratio` is less meaningful on interviews than on monologue.
-- `struggle_to_relief` uses a fixed word list. Fine for English direct-response;
-  re-tune the lists for another register.
-- Verified against a constructed fixture, not yet against a real transcript.
-  The first real one may expose more.
+MIT.

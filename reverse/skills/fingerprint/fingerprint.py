@@ -68,7 +68,8 @@ def load(path):
         if isinstance(d, dict) and "cues" in d:
             meta.update({k: d.get(k) for k in
                          ("id", "title", "channel", "duration_s", "view_count",
-                          "like_count", "upload_date", "url")})
+                          "like_count", "upload_date", "url", "source",
+                          "punct_per_100w", "analysis_grade")})
             return meta, d["cues"]
         if isinstance(d, list):                      # [{t, text}] panel scrape
             cues = [{"start": _hms(x["t"]), "dur": None, "text": x["text"]} for x in d]
@@ -155,9 +156,29 @@ def beats(cues, target=None, duration_s=None):
     return sorted(picked)
 
 # ---------------------------------------------------------------- fingerprint
+PUNCT_FLOOR = 1.5          # must match reverse/fetch.py
+
+
+def grade(meta, cues):
+    """Fill in analysis_grade for input fetch.py did not produce (vtt, srt, panel paste).
+
+    Unpunctuated captions make questions_per_min and the beat split meaningless,
+    so the grade travels with every report instead of being inferred by the reader.
+    """
+    if meta.get("analysis_grade"):
+        return meta
+    text = " ".join(c["text"] for c in cues)
+    n = len(text.split())
+    pm = round(100.0 * len(re.findall(r"[.!?]", text)) / n, 2) if n else 0.0
+    meta["punct_per_100w"] = pm
+    meta["analysis_grade"] = "good" if pm >= PUNCT_FLOOR else "poor"
+    return meta
+
+
 def fingerprint(meta, cues):
     if not cues:
         raise SystemExit("no cues parsed — check the input format")
+    meta = grade(meta, cues)
     full = " ".join(c["text"] for c in cues)
     ws = words(full)
     nw = len(ws)
@@ -205,6 +226,8 @@ def fingerprint(meta, cues):
     return {
         "title": meta.get("title"), "channel": meta.get("channel"),
         "url": meta.get("url"), "source": meta.get("source"),
+        "analysis_grade": meta.get("analysis_grade"),
+        "punct_per_100w": meta.get("punct_per_100w"),
         "views": meta.get("view_count"), "likes": meta.get("like_count"),
         "duration_s": dur, "words": nw, "wpm": round(nw / mins, 1),
         "hook_15s_words": len(words(h15)),
@@ -230,7 +253,7 @@ def fingerprint(meta, cues):
         "beat_table": beat_rows,
     }
 
-FLAT = ["title", "channel", "views", "duration_s", "words", "wpm", "beats",
+FLAT = ["title", "channel", "views", "analysis_grade", "duration_s", "words", "wpm", "beats",
         "median_beat_s", "hook_15s_words", "hook_15s_has_question",
         "hook_15s_has_number", "hook_15s_has_you", "questions_per_min", "interrogatives_per_min",
         "you_per_100w", "i_we_per_100w", "you_to_i_ratio", "numbers_per_min",
@@ -253,6 +276,12 @@ def report(f):
     print(f"  questions/min {f['questions_per_min']} (punctuated)"
           f"   {f['interrogatives_per_min']} (incl. unpunctuated)"
           f"   numbers/min {f['numbers_per_min']}")
+    if f.get("analysis_grade") == "poor":
+        print(f"\n  !! TRANSCRIPT GRADE POOR — {f.get('punct_per_100w', 0)} sentence marks "
+              f"per 100 words.\n     This text has no punctuation, so 'questions/min "
+              f"(punctuated)' and the beat\n     split below are measuring the caption "
+              f"writer, not the speaker. Use the\n     'incl. unpunctuated' figure, and "
+              f"re-fetch with --whisper for a real read.")
     print(f"  struggle:relief {f['struggle_to_relief']}"
           f"  ({f['struggle_hits']} vs {f['relief_hits']})")
     print(f"  first ask at {f['first_ask_pct']}% ({f['ask_count']} asks)")

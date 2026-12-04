@@ -1,0 +1,13 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "format-lab",
+  "description": "Find the format that already works; make it yours.",
+  "plugins": [
+    {
+      "name": "format-lab",
+      "description": "Transcript with a trustworthy quality grade, structural fingerprint, cover-image measurement at feed size, and format extraction that records structure not content.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

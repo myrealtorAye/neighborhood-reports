@@ -1,0 +1,7 @@
+{
+  "name": "format-lab",
+  "description": "Reverse-engineer content that already works, then pour your own topic into it. Gets a transcript from any video with a quality grade you can trust, measures the structure that made it work (hook, beats, question rate, struggle-to-relief turn, ask placement), measures the cover image at feed size rather than full size, and extracts the format as a reusable spec that records structure and never records the donor's content.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "keywords": ["transcript", "whisper", "format", "hooks", "thumbnail", "shorts", "reverse-engineering"]
+}
