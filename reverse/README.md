@@ -6,6 +6,7 @@ Four skills, no API keys, no accounts, no paid services. Everything runs on your
 own machine and nothing phones home.
 
 ```
+discover      find which videos actually beat their own channel   <- start here
 transcript    get usable text out of any video, with a quality grade
 fingerprint   measure the structure that made it work
 cover         measure the thumbnail the way a feed shows it
@@ -31,13 +32,17 @@ and needs none of them.
 
 ## The method
 
-1. Collect videos in your niche that beat **their own channel's median**. Raw
-   view counts rank channel size, not ideas.
-2. `transcript` each one. Check the grade.
+1. `discover` which videos beat **their own channel's median**. Raw view counts
+   rank channel size, not ideas.
+2. `transcript` the top handful. Check the grade.
 3. `fingerprint` them to a CSV. Sort by views. Look for the column that moves.
 4. `cover` the same videos into the same sheet. Structure and packaging are
    different levers; you cannot tell which one moved without both columns.
 5. `deconstruct` the pattern that survives into a format spec.
+
+The format comes **out of** step 4. It is never brought to step 1 — arriving
+with a formula list and finding videos that match it measures your own
+assumption, and the exercise is circular.
 6. Write your own topic into the spec. Publish. Measure. Repeat.
 
 Four videos per channel minimum before you conclude anything. Below that, the
