@@ -1,0 +1,19 @@
+{
+  "_doc": "Written form -> TTS input. Only entries VERIFIED BY EAR belong here. An unnecessary entry is one more thing that can drift. Empty 'spoken' means the raw spelling renders correctly and needs no change.",
+  "_engine": "heygen-voice-1-turbo / Alex 1",
+  "confirmed": {
+    "Bradeis": { "spoken": null, "note": "raw spelling renders correctly on turbo; control clip picked by ear", "verified": "2026-12-12" }
+  },
+  "pending_ear_check": [
+    "Vallejo", "Yerba Buena", "Parol", "Tala Awards", "SOMA Pilipinas",
+    "DOCO", "Sauced BBQ and Spirits", "NORAD", "H Mart", "BB.Q Chicken",
+    "Dduk Dabang", "Oh K-Dog", "Daeho Kalbijjim", "IPPIN Teriyaki and Katsu",
+    "Paik's Noodle", "injera", "Gursha Ethiopian Cuisine", "Habesha Table",
+    "A Merry-Achi Christmas", "D'Lo Louis", "E-40", "Piedmont", "San Pablo",
+    "Solano", "LETS GET YOU OUT THE HOUSE"
+  ],
+  "_unverifiable": {
+    "Paik's Noodle": "Korean chain; romanisation does not settle the vowel. Call the business.",
+    "IPPIN Teriyaki and Katsu": "No pronunciation found in any source. Call the business."
+  }
+}
