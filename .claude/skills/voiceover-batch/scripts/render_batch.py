@@ -13,13 +13,13 @@ Design (see references/tts-ops.md):
   - verification is by DURATION, never file size
   - source renders are never deleted
 """
-import json, os, subprocess, sys, time, urllib.request, urllib.error
+import hashlib, json, os, subprocess, sys, time, urllib.request, urllib.error
 
 API   = "https://api.heygen.com/v3/models/audio/tts"
 WALL  = "https://api.heygen.com/v3/users/me"
 VOICE_NAME = os.environ.get("HEYGEN_VOICE_NAME", "Alex 1")
 MODEL = "heygen-voice-1-turbo"                   # explicit, never inherited
-SIGN  = "LETS GET YOU OUT THE HOUSE"
+SIGN  = "I'm Alex Bradeis. LETS GET YOU OUT THE HOUSE"
 CPS   = 18.5      # MEASURED for Alex 1 on turbo. Estimation only - never verification.
 SIDE  = "durations.json"   # file -> API-reported duration, the truth for verification
 KEY   = os.environ.get("HEYGEN_API_KEY", "dummy")   # proxy injects in CCR
@@ -56,6 +56,13 @@ def dur(path):
     return float(r.stdout)
 
 
+def th(text):
+    """Hash of the exact text that produced a file. Without this the resume gate
+    cannot tell a finished render from a stale one, and a wording change gets
+    silently skipped as 'already done'."""
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 def _side(outdir):
     p = os.path.join(outdir, SIDE)
     return json.load(open(p)) if os.path.exists(p) else {}
@@ -66,14 +73,18 @@ def ok(path, text, outdir):
     API said it synthesised. No speech-rate constant involved."""
     if not os.path.exists(path):
         return False
-    want = _side(outdir).get(os.path.basename(path))
+    rec = _side(outdir).get(os.path.basename(path))
     try:
         got = dur(path)
     except RuntimeError:
         return False
-    if want is None:
-        return got > 0          # pre-sidecar file; accept if it probes at all
-    return abs(got - want) <= 0.5
+    if rec is None:
+        return False            # no record of what made it - re-render, do not trust
+    if isinstance(rec, (int, float)):
+        return False            # pre-hash sidecar entry - re-render once to record
+    if rec.get("text") != th(text):
+        return False            # the text changed; this file is STALE
+    return abs(got - rec["duration"]) <= 0.5
 
 
 def render(text, out, vid):
@@ -99,7 +110,7 @@ def render(text, out, vid):
             got = dur(out)
             if abs(got - api) <= 0.5:
                 side = _side(os.path.dirname(out) or ".")
-                side[os.path.basename(out)] = api
+                side[os.path.basename(out)] = {"duration": api, "text": th(text)}
                 json.dump(side, open(os.path.join(os.path.dirname(out) or ".", SIDE), "w"), indent=1)
                 return api
             print(f"   attempt {attempt}: got {got:.2f}s, API said {api:.2f}s - retrying download")
@@ -161,7 +172,9 @@ def main():
     for k, t in sorted(d.items()):
         b = os.path.join(outdir, f"body-{k}.wav")
         o = os.path.join(outdir, f"VO-{k}.mp3")
-        if os.path.exists(b) and not os.path.exists(o):
+        # gate the join too: a body that merely EXISTS is not a body we have
+        # verified. Joining an unverified body ships audio nobody vouched for.
+        if ok(b, t, outdir) and not os.path.exists(o):
             join(b, tail, o, t + " " + SIGN)
             print(f"  joined {o}  {dur(o):.2f}s")
 

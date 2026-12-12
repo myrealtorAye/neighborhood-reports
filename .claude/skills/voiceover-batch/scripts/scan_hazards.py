@@ -23,6 +23,15 @@ def main(path):
             hits["ALL-CAPS"][m].add(k)
         for m in re.findall(r'\b(?:[A-Z]\.){1,3}|\b[A-Z][a-z]{0,3}\.(?=\s[A-Z])', body):
             hits["abbrev-with-period"][m].add(k)
+        # Punctuation INSIDE a proper noun. The engine reads it as prosody, so a
+        # colon or an internal period puts a pause in the middle of a name.
+        # Confirmed by ear: "Magic: The Gathering" paused at the colon.
+        for m in re.findall(r"\b[A-Z][\w']*:\s+[A-Z][\w']*", body):
+            hits["COLON in a name - remove it"][m].add(k)
+        for m in re.findall(r"\b\w*[A-Za-z]\.[A-Za-z]\w*", body):
+            hits["INTERNAL PERIOD in a name - remove it"][m].add(k)
+        for m in re.findall(r"\b[A-Z][\w']*-[A-Za-z0-9][\w']*", body):
+            hits["hyphen in a name - judge by ear"][m].add(k)
         # --- hard rule 6 violations ---
         for m in re.findall(r'\b\d{1,2}\s*(?:AM|PM|a\.m\.|p\.m\.)\b', body):
             rule6[f"clock time: {m}"].add(k)

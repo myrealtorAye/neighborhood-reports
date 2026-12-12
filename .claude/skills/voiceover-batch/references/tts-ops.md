@@ -89,9 +89,14 @@ differ by more than ~0.5s the download is bad.
 A characters-per-second constant cannot do this job: it is voice-specific, and a
 wrong one rejects good audio. Keep it for cost and runtime estimates only.
 
-Store the API duration in a sidecar next to the audio. A resumable runner then
-has an exact expectation for a file rendered in an earlier run, instead of
-re-deriving a guess.
+Store the API duration **and a hash of the exact input text** in a sidecar next
+to the audio. The duration proves the download is whole; the hash proves the
+file came from the text you are about to render.
+
+Without the hash the resume gate cannot distinguish finished from stale, so a
+wording change is silently skipped as "already done" - which is precisely how a
+library ends up with files carrying an old spelling. Treat a missing sidecar
+entry as "re-render", never as "trust it".
 
 **Retry the download, never the render.** The render is already billed; a failed
 download is free to repeat. Observed: one download of a valid 2.7 MB WAV
@@ -160,6 +165,28 @@ cries wolf on every small batch is worse than no alarm.
 
 The only lever is **the spelling of the input**. There is no phoneme or SSML
 parameter.
+
+**Punctuation inside a proper noun becomes a pause.** The engine reads
+punctuation as prosody, so it does not matter that the characters sit inside a
+name - a colon is a clause break and an internal period is a sentence break,
+dropped into the middle of a brand.
+
+Confirmed by ear: `Magic: The Gathering` paused at the colon. `Magic The
+Gathering`, with the colon simply deleted, reads straight through.
+
+| In the name | Effect | Action |
+|---|---|---|
+| `:` or `;` | clause break, worst | delete it |
+| internal `.` (`BB.Q`) | sentence break | delete it |
+| `-` (`E-40`, `Merry-Achi`) | minor break | judge by ear |
+| possessive `'s` | none, normal English | leave it |
+
+Deleting the mark is usually the whole fix and needs no ear check, because it
+removes a break rather than changing a sound. A hyphen may be doing real work -
+`E-40` should read "E forty" - so those go to the ear.
+
+This is the same class of fault as ALL-CAPS and it is just as invisible on the
+page. Scan for it before rendering, not after listening.
 
 ALL-CAPS is the biggest hazard. Measured in one file: `PIER 39` rendered as
 **"PIR39"**, run into the digits. `Pier Market` and `the pier` were both
