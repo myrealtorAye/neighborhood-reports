@@ -115,7 +115,42 @@ the reason to run 16 together rather than one at a time.
 - **Repeated hook shapes.** The city-name opener is the user's signature and is
   protected - but check it is not now in all 16.
 
-### 6. Prepare for speech
+### 6. Finish the captions
+
+**The captions are not an afterthought and they are not optional.** Scripts and
+captions are both processed to completion BEFORE a single character is sent to
+the TTS engine. No audio is rendered for a batch whose captions are not done.
+
+Passes 1, 2 and 3 above already apply to the caption. This step is what the
+caption needs that the voiceover does not:
+
+- **It carries everything hard rule 6 keeps out of the voiceover.** Hours,
+  street addresses, prices, phone numbers, exact dates: all of it belongs here,
+  written out, because here it is read and not spoken. Stripping a detail from
+  the script and not putting it in the caption loses it. Diff the two: every
+  fact removed from the voiceover must appear in the caption.
+- **The sign-off is spoken, not typed.** `LETS GET YOU OUT THE HOUSE` belongs
+  in the audio of every video. Do not paste it into the caption as well unless
+  the user asks.
+- **The name is written normally.** `Bradeis`, never the TTS respelling. See
+  `references/spoken-map.json`.
+- **Speech hazards do not apply.** Nothing here is spoken, so ALL-CAPS, colons
+  inside names and internal periods are all fine. `scan_hazards.py` is for
+  scripts only - do not "fix" a caption to satisfy it.
+- **Platform shape.** Front-load the hook; the first line is what shows before
+  "more". Keep the location in the first line, because that is what targets the
+  audience.
+
+**Never overwrite the user's own edits.** He verifies facts himself and edits
+`CAPTION.txt` directly. Before rewriting, compare `modifiedTime` on `CAPTION.txt`
+against `createdTime`: if he has touched it, his facts are the source of truth
+and this pass is a language pass only. Changing a date, a price or an address he
+entered is a regression, not an improvement.
+
+Write the result as `CAPTION-v2.txt` beside the original - `CAPTION.txt` is
+`canEdit: false`, the same as `SCRIPT.md`.
+
+### 7. Prepare for speech
 
 The written form and the spoken form are **two different artifacts**. Keep
 `references/spoken-map.json` as the mapping and never let the two drift.
@@ -133,7 +168,7 @@ Run `scripts/scan_hazards.py` over every voiceover. It reports:
 removes the collision; a space does not. Deterministic fixes need no test:
 `Mt.` -> `Mount`, `N.` -> `North`, ALL-CAPS brand names -> title case.
 
-### 7. Ear-check gate
+### 8. Ear-check gate
 
 **A transcriber cannot verify pronunciation.** It writes "Bratus", "Bradis",
 "Bradus" for byte-identical audio. It catches wrong words, dropped sentences and
@@ -158,7 +193,13 @@ So for any proper noun not already confirmed in `spoken-map.json`:
 
 Do not ship a batch past an unanswered gate.
 
-### 8. Render
+### 9. Render
+
+**Gate: do not start until every package in the queue has a finished script AND
+a finished caption written back to Drive.** The order is process everything,
+then render. Rendering first means a late correction to the text invalidates
+audio that is already paid for, and that is how a batch gets rendered twice.
+
 
 `scripts/render_batch.py`. See `references/tts-ops.md` before the first paid
 call. In short:
@@ -175,7 +216,7 @@ call. In short:
 - Verify by **duration**, never file size. A truncated render passed a size
   check at 411 KB while 37% complete.
 
-### 9. Write back to Drive
+### 10. Write back to Drive
 
 Into the package's own folder:
 
@@ -192,7 +233,7 @@ Verify every new file's `parentId` matches the folder it belongs to before
 reporting success. A batch of 16 that all landed in one folder looks like a
 success from the write side.
 
-### 10. Report
+### 11. Report
 
 Per package: what changed and why, anything cut that was a judgement call, and
 any fact that was wanted but not in `SOURCES.md`.
