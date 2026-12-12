@@ -19,7 +19,19 @@ API   = "https://api.heygen.com/v3/models/audio/tts"
 WALL  = "https://api.heygen.com/v3/users/me"
 VOICE_NAME = os.environ.get("HEYGEN_VOICE_NAME", "Alex 1")
 MODEL = "heygen-voice-1-turbo"                   # explicit, never inherited
-SIGN  = "I'm Alex Bradeis. LETS GET YOU OUT THE HOUSE"
+# The sign-off exists in TWO forms and they are NOT interchangeable.
+#   SIGN_TTS  - what is SENT to the engine. Carries a phonetic RESPELLING of the
+#               name because the real spelling "Bradeis" is read "brah-DAY-us":
+#               -eis is a two-vowel sequence and English TTS splits it into
+#               "day-us". "Braydiss" was chosen by ear on 2026-12-12 from eight
+#               candidates that differed in syllable count, stress and vowel,
+#               each rendered in THIS EXACT sentence. See references/spoken-map.json.
+#   SIGN_TEXT - the real spelling, for humans: ID3 metadata, script documents,
+#               captions. NEVER send this to the engine.
+# Never put a respelling in a document or a real spelling in an API call.
+SIGN_TTS  = "I'm Alex Braydiss. LETS GET YOU OUT THE HOUSE"
+SIGN_TEXT = "I'm Alex Bradeis. LETS GET YOU OUT THE HOUSE"
+SIGN      = SIGN_TTS      # what gets rendered and hashed
 CPS   = 18.5      # MEASURED for Alex 1 on turbo. Estimation only - never verification.
 SIDE  = "durations.json"   # file -> API-reported duration, the truth for verification
 KEY   = os.environ.get("HEYGEN_API_KEY", "dummy")   # proxy injects in CCR
@@ -140,7 +152,7 @@ def main():
     d = json.load(open(src))
 
     for k, t in d.items():
-        if SIGN in t:
+        if SIGN_TTS in t or SIGN_TEXT in t or "LETS GET YOU OUT THE HOUSE" in t:
             sys.exit(f"script {k} still contains the sign-off inline. Strip it - "
                      f"it is the shared tail, rendered once (tts-ops.md).")
 
@@ -175,7 +187,7 @@ def main():
         # gate the join too: a body that merely EXISTS is not a body we have
         # verified. Joining an unverified body ships audio nobody vouched for.
         if ok(b, t, outdir) and not os.path.exists(o):
-            join(b, tail, o, t + " " + SIGN)
+            join(b, tail, o, t + " " + SIGN_TEXT)
             print(f"  joined {o}  {dur(o):.2f}s")
 
     after = wallet(); delta = before - after
