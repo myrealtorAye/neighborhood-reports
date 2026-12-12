@@ -1,8 +1,13 @@
 {
-  "_doc": "Written form -> TTS input. Only entries VERIFIED BY EAR belong here. An unnecessary entry is one more thing that can drift. Empty 'spoken' means the raw spelling renders correctly and needs no change.",
+  "_doc": "Written form -> TTS input. ONLY entries verified by ear belong in 'confirmed'. An unnecessary entry is one more thing that can drift; an UNVERIFIED entry is worse, because it looks settled.",
   "_engine": "heygen-voice-1-turbo / Alex 1",
-  "confirmed": {
-    "Bradeis": { "spoken": null, "note": "raw spelling renders correctly on turbo; control clip picked by ear", "verified": "2026-12-12" }
+  "confirmed": {},
+  "blocking": {
+    "Bradeis": {
+      "status": "NOT VERIFIED - presenter's own name, spoken in every video",
+      "what_happened": "Five invented spellings were rendered and the reply was 'turbo, 1-3 sounded good'. Option 1 was the raw spelling, so this was read as 'the engine already says it correctly'. That does not follow: 1, 2 and 3 are three audibly different pronunciations, so approving all three means the test was not discriminating. It was recorded as verified anyway.",
+      "rule": "A listener picking among spellings you invented tells you which guess they disliked least. It does not tell you the result matches how they say their own name. Confirmation must be a yes to one rendering, not a shortlist."
+    }
   },
   "pending_ear_check": [
     "Vallejo", "Yerba Buena", "Parol", "Tala Awards", "SOMA Pilipinas",
@@ -10,7 +15,7 @@
     "Dduk Dabang", "Oh K-Dog", "Daeho Kalbijjim", "IPPIN Teriyaki and Katsu",
     "Paik's Noodle", "injera", "Gursha Ethiopian Cuisine", "Habesha Table",
     "A Merry-Achi Christmas", "D'Lo Louis", "E-40", "Piedmont", "San Pablo",
-    "Solano", "LETS GET YOU OUT THE HOUSE"
+    "Solano"
   ],
   "_unverifiable": {
     "Paik's Noodle": "Korean chain; romanisation does not settle the vowel. Call the business.",

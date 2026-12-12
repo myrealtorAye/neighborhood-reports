@@ -146,8 +146,15 @@ So for any proper noun not already confirmed in `spoken-map.json`:
 3. Respell only what was flagged. **Never pre-emptively respell.** Respelling is
    the fix, not the test - a name that already renders correctly needs no entry,
    and an entry that is not needed is one more thing that can drift.
-4. Record each confirmation in `spoken-map.json` with the date it was verified
-   by ear.
+4. Record a confirmation in `spoken-map.json` only on a **yes to one specific
+   rendering**. A listener choosing among spellings you invented is telling you
+   which guess they disliked least - that is not verification. If several
+   mutually different options are all approved, the test did not discriminate:
+   re-test, do not record.
+
+5. **The presenter's own name is the highest-stakes item here**, because it is
+   in the shared sign-off and therefore in every video. It is currently in
+   `blocking`, not `confirmed`. Do not treat it as settled.
 
 Do not ship a batch past an unanswered gate.
 
