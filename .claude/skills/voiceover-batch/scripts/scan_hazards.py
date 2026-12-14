@@ -12,6 +12,13 @@ import json, re, sys, collections
 SIG = "LETS GET YOU OUT THE HOUSE"
 SAFE_CAPS = {"PM", "AM"}   # still reported, but common and usually handled
 
+# Real abbreviations only - see the note in main().
+ABBREV = re.compile(
+    r'\b(?:St|Mt|Ave|Blvd|Rd|Dr|Fwy|Hwy|Pkwy|Ln|Ct|Ste|Apt|Bldg|'
+    r'Jr|Sr|Mr|Mrs|Ms|Prof|Gov|Sen|Rep|Capt|Sgt|'
+    r'No|Vol|Dept|Est|Approx|Incl|vs|etc|dba)\.'
+)
+
 def main(path):
     d = json.load(open(path))
     hits = collections.defaultdict(lambda: collections.defaultdict(set))
@@ -21,7 +28,14 @@ def main(path):
         body = t.replace(SIG, "")
         for m in re.findall(r'\b[A-Z]{2,}\b', body):
             hits["ALL-CAPS"][m].add(k)
-        for m in re.findall(r'\b(?:[A-Z]\.){1,3}|\b[A-Z][a-z]{0,3}\.(?=\s[A-Z])', body):
+        # Only KNOWN abbreviations. An earlier version matched any short
+        # capitalised word before a period, which flagged every sentence that
+        # happened to end in "Day." / "City." / "Hill." A scanner that cries
+        # wolf gets ignored, so this trades recall for precision: a new
+        # abbreviation that is not listed here is caught at the ear-check.
+        for m in re.findall(r'\b(?:[A-Z]\.){2,3}', body):
+            hits["abbrev-with-period"][m].add(k)
+        for m in re.findall(ABBREV, body):
             hits["abbrev-with-period"][m].add(k)
         # Punctuation INSIDE a proper noun. The engine reads it as prosody, so a
         # colon or an internal period puts a pause in the middle of a name.
@@ -41,8 +55,6 @@ def main(path):
             rule6[f"price: {m}"].add(k)
         for m in re.findall(r'\b\d{3,5}\s+[A-Z][a-z]+(?:\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Way|Drive|Dr))?', body):
             rule6[f"street number: {m}"].add(k)
-        for m in re.findall(r'\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\b', body):
-            rule6[f"numeric date: {m}"].add(k)
 
     print(f"{len(d)} scripts, {sum(len(v) for v in d.values())} chars, "
           f"est ${sum(len(v) for v in d.values())/1e6*4:.4f}")
@@ -56,7 +68,7 @@ def main(path):
             flag = "" if tok in SAFE_CAPS else "  <-- decide"
             print(f"   {tok!r:30s} scripts {','.join(sorted(ks))}{flag}")
 
-    print("\n### HARD RULE 6 - hours / addresses / prices / numeric dates")
+    print("\n### HARD RULE 6 - hours / addresses / prices")
     if not rule6:
         print("   clean")
         return 0

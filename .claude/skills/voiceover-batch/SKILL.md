@@ -48,17 +48,41 @@ cost something real.
    "Sacramento". The city targets the audience; a street number does not, and
    spoken aloud nobody retains it.
 
-   Times, dates, full addresses, cross streets, prices, ticket tiers and phone
+   Clock times, full addresses, cross streets, prices, ticket tiers and phone
    numbers live in `CAPTION.txt` and on-screen text, where a viewer can read,
-   pause and screenshot them. Day-of-week and relative timing stay in the
-   voiceover ("this Saturday", "opens Thursday", "in its final week") because
-   those create urgency without being reference data.
+   pause and screenshot them.
+
+   **A date is not reference data - it is the load-bearing fact of an events
+   post.** Day-of-week, relative timing and a calendar date all stay in the
+   voiceover: "this Saturday", "opens Thursday", "in its final week",
+   "Wednesday, December 16". An earlier version of this rule banned dates as
+   well and contradicted itself two sentences later; the scanner flagged six
+   of the user's own scripts over it. The ban is on hours and addresses, which
+   is what the user actually said. Do not re-add a date check.
 
    This rule removes most speech hazards for free: no street numbers to read as
    digits, no `11 AM to 4 PM`, no `$34 to $40`, no `1370 Locust Street`.
 
 7. **The user's voice is protected.** See `references/voice.md`. A protected
    phrase stays byte-identical even when a rule would flag it.
+
+8. **No recognizable children's faces.** This is a standing rule of the user's,
+   predating this skill: several packages carry a footer reading
+   `REMOVED <date> (children's faces audit, Alex rule - no recognizable
+   children's faces)` listing images pulled from Drive.
+
+   What this skill must do with it:
+   - **Carry those footers forward verbatim** into every rewritten script. They
+     are the record of what was pulled and why. Losing one invites a future
+     editor to re-add the image.
+   - **Never reference a removed filename** in a shot list, an on-screen text
+     line or an editor note. Check the footer before writing a shot list: the
+     numbering has gaps where images were pulled, and a step pointing at a gap
+     is a step with no image.
+   - **Never write a line that requires a child's face to illustrate it.** If
+     the strongest line needs a shot of kids' reactions, write the weaker line.
+   - This skill does not select or render images. It still owns the copy that
+     tells someone else which image to use.
 
 ---
 
@@ -159,7 +183,11 @@ Run `scripts/scan_hazards.py` over every voiceover. It reports:
 
 - ALL-CAPS tokens - the biggest hazard. Measured: `PIER 39` rendered as
   "PIR39". Title case was fine; the caps broke it.
-- Abbreviations with periods (`N.`, `Mt.`, `U.S.`) - risks letter-by-letter.
+- Abbreviations with periods (`N.`, `Mt.`, `St.`, `U.S.`) - risks
+  letter-by-letter. The scanner matches a curated list, not any short
+  capitalised word before a period: an earlier pattern flagged every sentence
+  ending in "Day." or "City." and taught the operator to ignore the scanner.
+  A new abbreviation outside the list is caught here, at the ear-check.
 - Any surviving numeral, currency or clock time - under hard rule 6 these
   should already be gone from the voiceover. A hit here means rule 6 was
   missed; remove the data, do not respell it.
@@ -188,8 +216,12 @@ So for any proper noun not already confirmed in `spoken-map.json`:
    re-test, do not record.
 
 5. **The presenter's own name is the highest-stakes item here**, because it is
-   in the shared sign-off and therefore in every video. It is currently in
-   `blocking`, not `confirmed`. Do not treat it as settled.
+   in the shared sign-off and therefore in every video. It is `confirmed`:
+   he chose one rendering by ear from eight that differed in syllable count,
+   stress and vowel. Use `spoken-map.json` as the source of truth, never the
+   real spelling, and never put the respelling in anything a person reads.
+   If the map ever shows it back in `blocking`, stop and re-test - do not
+   render a batch on a guess.
 
 Do not ship a batch past an unanswered gate.
 
