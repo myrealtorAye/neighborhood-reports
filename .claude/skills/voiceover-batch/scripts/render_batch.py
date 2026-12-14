@@ -186,9 +186,32 @@ def main():
         o = os.path.join(outdir, f"VO-{k}.mp3")
         # gate the join too: a body that merely EXISTS is not a body we have
         # verified. Joining an unverified body ships audio nobody vouched for.
-        if ok(b, t, outdir) and not os.path.exists(o):
-            join(b, tail, o, t + " " + SIGN_TEXT)
-            print(f"  joined {o}  {dur(o):.2f}s")
+        if not ok(b, t, outdir):
+            continue
+        # The joined file needs its OWN staleness check, against the same text.
+        # An earlier version only asked whether VO-<k>.mp3 existed, so when a
+        # script changed the body was re-rendered and the join was left alone -
+        # shipping the previous wording under a current script. A duration check
+        # does not catch it either: the stale join sat 0.12s from the new
+        # expected length, inside any sane tolerance. The text hash does catch
+        # it, so the joined file gets a sidecar record exactly like a body.
+        if ok(o, t, outdir):
+            continue
+        prev = _side(outdir).get(os.path.basename(o))
+        # Distinguish the two reasons so the log can be trusted: a file with no
+        # record yet (first run after this check was added) is NOT evidence that
+        # anything was wrong with it.
+        why = ("stale - text changed" if isinstance(prev, dict)
+               else "no record yet" if os.path.exists(o) else None)
+        join(b, tail, o, t + " " + SIGN_TEXT)
+        got = dur(o)
+        exp = dur(b) + dur(tail)
+        if abs(got - exp) > 0.25:
+            sys.exit(f"JOIN DRIFT on {o}: {got:.2f}s vs expected {exp:.2f}s")
+        side = _side(outdir)
+        side[os.path.basename(o)] = {"duration": got, "text": th(t)}
+        json.dump(side, open(os.path.join(outdir, SIDE), "w"), indent=1)
+        print(f"  {f'rejoined ({why})' if why else 'joined'} {o}  {got:.2f}s")
 
     after = wallet(); delta = before - after
     est = chars / 1e6 * 4.0
