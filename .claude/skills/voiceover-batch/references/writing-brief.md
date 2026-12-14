@@ -97,19 +97,44 @@ can read, pause and screenshot it.
 
 ---
 
-## 5. Lifecycle - the one that killed a whole package
+## 5. Shelf life - classify before you write
 
-**Script 17 was unusable on arrival.** Its header said *"Publish before: Dec 13,
-before the noon grand opening"* and its voiceover said *"the grand opening is
-today."* It was handed over on Dec 14.
+A date passing does not kill a package. **Creators post weeks late and still do
+numbers.** What matters is whether the *thing* is still there, not whether the
+date is still ahead. Write the line so it survives the queue.
 
-- Put the publish deadline in the header - that part was done right.
-- **If an event is inside 48 hours, say so at handoff**, or write the line so it
-  survives slipping: "it opened this weekend" instead of "the opening is today".
-- Prefer durable framing for anything that might sit in the queue. "Opens
-  Friday" ages badly; "now open" does not.
+Classify every package into one of four, and write accordingly:
 
----
+| Class | Shelf life | How to write it |
+|---|---|---|
+| **Opening / new business** | **Weeks. Gets better with age** - it is open, and most of the audience has not been yet | `just opened`, `opened this past Sunday`, `brand new`. Add a reason to go NOW: early weeks decide whether a new place makes it. Never `the grand opening is today` |
+| **Run / season** | Until the run ends | Lead with time left: `still running through Christmas week`, `glowing into late January`, `you have still got time` |
+| **One-day event** | Zero after. **The series is not dead** | Write it early. If the date passes, pivot to the next one: `they run these monthly - here is when the next one lands` |
+| **Closing / last day** | Zero after, and it never comes back | This is the only genuinely urgent class. Write and ship it first. `Go back and say thanks while you still can` |
+
+**The failure to avoid:** script 17 shipped with *"the grand opening is today"*
+and a header reading *"publish before noon Dec 13."* It was handed over Dec 14,
+so a line with a long natural shelf life was written with a twelve-hour fuse.
+The restaurant was fine. The sentence was not.
+
+Same facts, rewritten, now good for a month:
+
+> A smashburger pop-up that started on a single grill in a Redwood City park
+> **just opened** its own restaurant. The doors opened this past Sunday. [...]
+> A hometown chef just bet on his own neighborhood, and the first few weeks are
+> the ones that tell him whether the neighborhood showed up. **Get there early,
+> and go hungry.**
+
+Urgency comes from a real stake, not from a countdown. Do not invent a stake -
+no "lines are already out the door" unless a source says so.
+
+**Put a publish WINDOW in the header, not a deadline.** `Publish window: now
+through early January. Evergreen.` beats `Publish before: Dec 13, before noon.`
+Only a closing earns a hard deadline.
+
+**Never bin a package for being past its date.** Reclassify it first. The only
+thing that is truly dead is a closing that already closed - and even that has a
+retrospective angle.
 
 ## 6. Shot lists
 
@@ -139,7 +164,8 @@ the file as text.
 ## 8. What NOT to change - this batch got these right
 
 - **Facts were clean.** Names, dates, prices, provenance all checked out. No
-  invented details anywhere in 16 scripts.
+  invented details anywhere in 16 scripts. Keep that discipline when adding
+  urgency - a real stake, never an invented queue.
 - **The caption/script split was respected** - reference data was already being
   kept out of the spoken text.
 - **Editor notes on photo provenance were excellent** - "illustrative, not this
@@ -162,3 +188,50 @@ Five searches, two minutes:
 
 Then: is the sign-off the last line of every script, exactly once, with the
 name nowhere else in the body?
+
+---
+
+## Appendix - batch 17-32 by shelf life
+
+Applying section 5 to the current queue. Dated from Dec 14, 2026.
+
+**Closing - ship these first, they expire and never return (2)**
+
+| # | Package | Dead after |
+|---|---|---|
+| 21 | The Coffee Lab, Berkeley campus | Thu Dec 17 |
+| 18 | Triple Rock, Berkeley | Sun Dec 20 |
+
+**One-day event - date-locked, but the series is not (4)**
+
+| # | Package | Date |
+|---|---|---|
+| 20 | Core 4 Trade Night, Stockton | Wed Dec 16 |
+| 24 | Holiday Horsepower, Chico | Sat Dec 19 |
+| 25 | Hayward Holiday Joy Festival | Sat Dec 19 |
+| 26 | Holiday in the Plaza, Citrus Heights | Sat Dec 19 |
+
+**Opening - long tail, gets better with age (3)**
+
+| # | Package | Opened / opens |
+|---|---|---|
+| 17 | Bay Burgers, Redwood City | Opened Dec 13 - good for weeks |
+| 19 | Mumu Hot Pot, Foster City | Reopens Dec 16 - evergreen after |
+| 22 | Umeda Food Hall, Pleasant Hill | Opens Dec 18 - evergreen after |
+
+**Run / season - lead with time remaining (7)**
+
+| # | Package | Runs until |
+|---|---|---|
+| 23 | Theatre of Lights, Old Sacramento | Dec 24 |
+| 29 | SF Christmas Wonderland | Christmas week |
+| 30 | 7 Free SF Christmas Experiences | Christmas week |
+| 32 | Bay Area Christmas Lights | Past Christmas Day |
+| 27 | Imaginarium, Cal Expo | Jan 4 |
+| 31 | Bay Area Holidays, 10 picks | Into January |
+| 28 | Disco Tubing, Palisades Tahoe | February |
+
+**What this says about the queue:** only two of sixteen are on a real clock.
+Seven have runways measured in weeks. The batch is far less time-pressured than
+a stack of December dates makes it look - but 21 and 18 should go out ahead of
+everything else, in that order.

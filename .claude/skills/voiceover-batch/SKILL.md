@@ -41,7 +41,17 @@ cost something real.
    request access. Create a new sibling file.
 
 5. **Never invent a fact.** If a sharper line needs a number the sources do not
-   contain, write the weaker true line and note what was missing.
+   contain, write the weaker true line and note what was missing. This includes
+   manufactured urgency: no "lines out the door", no "selling out fast" unless
+   a source says so. Urgency comes from a real stake.
+
+   **A past date is not a reason to drop a package.** Reclassify it. An opening
+   gets MORE useful with age - the place is still there and most of the audience
+   has not been. A run is good until the run ends. A one-day event that passed
+   still has its next occurrence. Only a closing that already closed is dead.
+   See `references/writing-brief.md` section 5 for the four shelf-life classes
+   and how to write each. Rewriting a stale line is a two-minute job; binning a
+   researched package is a waste.
 
 6. **No hours, no addresses, no street numbers in the voiceover.** Location is
    named only as **city or region** - "Oakland", "Walnut Creek", "the East Bay",
