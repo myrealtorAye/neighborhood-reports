@@ -66,6 +66,12 @@ cost something real.
 7. **The user's voice is protected.** See `references/voice.md`. A protected
    phrase stays byte-identical even when a rule would flag it.
 
+   `references/writing-brief.md` is the upstream version of these rules, aimed
+   at whoever writes the original `SCRIPT.md`. When a defect shows up in most
+   of a batch, it is cheaper to fix the brief than to keep rewriting. Update
+   the brief whenever a new class of defect appears in more than two packages
+   of one batch, and say so in the run report.
+
 8. **No recognizable children's faces.** This is a standing rule of the user's,
    predating this skill: several packages carry a footer reading
    `REMOVED <date> (children's faces audit, Alex rule - no recognizable
