@@ -15,7 +15,16 @@ The parent folder grows over time. Every run processes only what is new.
 The caller gives a Drive parent folder ID. **Never hardcode one in this skill** -
 IDs are access-relevant and this repo is a public website.
 
-If no ID is given, ask for it. Do not guess from a previous run.
+If no ID is given, ask for it. Do not guess from a previous run. A scheduled
+run gets it from its prompt.
+
+The parent folder also holds two files this skill owns, both outside the
+numbered folders:
+
+- `_VOICEOVER-LEDGER.json` - what has been processed, from which source text,
+  into which files. See step 1.
+- `_APPROVED-SIGNOFF-TAIL-do-not-delete.wav` - the sign-off audio Alex approved
+  by ear. Its sha256 is `APPROVED_TAIL_SHA256` in `render_batch.py`.
 
 ---
 
@@ -104,13 +113,55 @@ cost something real.
 
 ## Pipeline
 
-### 1. Discover what is new
+### 1. Discover what is new and what changed
 
-List child folders of the parent. For each, a package is **done** when it has
-all three of `SCRIPT-v2.md`, `CAPTION-v2.txt`, and a rendered `VO-*.mp3`.
-Anything missing one of those is queued.
+Packages are the child folders whose title starts with a number and ` - `
+(`33 - Something`). Ignore every other child: `Photo Requests`, files starting
+with `_`, anything unnumbered.
 
-Cap the queue at 16. If more are new, do the oldest 16 and report the backlog.
+Download `_VOICEOVER-LEDGER.json` from the parent. **If it is missing, stop and
+report.** Do not rebuild it by guessing: a guessed ledger re-renders everything
+or skips everything.
+
+- **NEW** - a numbered folder with no ledger entry. It needs `SCRIPT.md`,
+  `CAPTION.txt` and `SOURCES.md`. If one is missing, the user may still be
+  uploading: skip it, name it in the report, and it is picked up next run.
+- **REVIEW** - an entry whose `SCRIPT.md`, `CAPTION.txt` or `SOURCES.md` was
+  modified after its `basis`. Collect the three `modifiedTime`s per folder and
+  run `scripts/ledger.py stale LEDGER MODTIMES`.
+
+Do NEW first, lowest number first, at most 16. Then REVIEW. Report anything
+left over; the next run picks it up because the ledger only advances for work
+that finished.
+
+### 1b. Review a changed package
+
+Drive keeps old revisions but this connector cannot download them, so the run
+cannot diff against what the user's file used to say. The ledger's `src_vo` is
+that memory. Run `scripts/ledger.py check LEDGER NN SCRIPT.md`:
+
+| Result | Meaning | Do |
+|---|---|---|
+| `CHANGED` + diff | The user changed the voiceover | Steps 2-10 for this package. Apply the diff to our current script; keep our earlier edits where his text did not move. Re-render. |
+| `SAME` | Voiceover untouched | No render. Check the rest below. |
+| `UNKNOWN` | No `src_vo` recorded | Read both. If his text has a fact ours lacks or contradicts, treat as `CHANGED`. Otherwise `SAME`. |
+
+With the voiceover settled, check each source that moved:
+
+- **`SCRIPT.md` other sections** - shot list, `ADDED` photo blocks,
+  `REMOVED` footers, header. If our current script document does not carry
+  them, write a refreshed document under the same name with them copied
+  verbatim and our voiceover unchanged. No render. Rule 8 applies: a step that
+  points at a removed image is fixed here.
+- **`CAPTION.txt`** - his facts are the source of truth. Re-run the caption
+  pass (step 6) on the new text and write a new `CAPTION-v2.txt`.
+- **`SOURCES.md`** - check every fact in our voiceover and caption against
+  it. A fact it now contradicts or withdraws, or a new constraint ("do not
+  mention..."), gets fixed in the artifact that carries it, and a voiceover fix
+  is re-rendered. Notes, photo credits and added links change nothing.
+
+Then set the entry's `basis` to the newest `modifiedTime` you read, set
+`src_vo` to the current text, and say in `note` what you did and why.
 
 ### 2. Read
 
@@ -256,9 +307,11 @@ call. In short:
   Pass the model explicitly every time - never inherit a dashboard default.
 - **Not** `/v3/voices/speech`: it defaults to the orca engine, which the user
   has rejected.
-- The shared sign-off is **one render, concatenated onto every body**. Never
-  bake it into a body. When its spelling changes, one render plus N joins costs
-  nothing; baked in, it is a full re-render of the batch.
+- The shared sign-off is **one approved file, concatenated onto every body**.
+  Never bake it into a body. Download it from the parent folder and pass it
+  with `--tail`; the script refuses a tail whose sha256 is not the approved
+  one, and refuses to render a new tail unless told `--allow-tail-render`,
+  which needs Alex's ear on the result before its hash is recorded.
 - Keep every source render forever. They are small and they are the only reason
   a spelling change stays cheap.
 - Verify by **duration**, never file size. A truncated render passed a size
@@ -266,11 +319,14 @@ call. In short:
 
 ### 10. Write back to Drive
 
-Into the package's own folder:
+Into the package's own folder. A package processed for the first time gets
+`SCRIPT-v2.md`. A package that already has one keeps its current document name
+(batch 1 is on `SCRIPT-v3.md`); do not invent a new version number.
 
-- `SCRIPT-v2.md` - header and constraints, a pointer to the unchanged shot list,
-  the rewritten voiceover, and a "What changed" section naming the rule behind
-  each edit.
+- `SCRIPT-v2.md` - header and constraints, the rewritten voiceover, the shot
+  list copied verbatim with every `ADDED` and `REMOVED` block, and a "What
+  changed" section naming the rule behind each edit. Another agent builds the
+  video from this document, so a photo the user added must be in it.
 - `CAPTION-v2.txt` - the rewritten caption.
 - `VO-<nn>-<slug>.mp3` - the rendered voiceover.
 
@@ -280,6 +336,17 @@ so Drive does not convert to a Google Doc.
 Verify every new file's `parentId` matches the folder it belongs to before
 reporting success. A batch of 16 that all landed in one folder looks like a
 success from the write side.
+
+**Replacing a file:** upload the new one, check its size and `parentId`, then
+trash the old one. Only trash a file this connector created (`canTrash: true`)
+and that the ledger names, including any listed under `superseded`. Never
+trash the user's own files.
+
+**Ledger:** add an entry for every NEW package (`src_vo` from
+`ledger.py vo SCRIPT.md`, `basis` = the newest source `modifiedTime` you read),
+update every reviewed one, set `updated`, then upload a new
+`_VOICEOVER-LEDGER.json`, check its size, and trash the old one. If the run
+did nothing, leave the ledger alone.
 
 ### 11. Report
 
@@ -292,3 +359,38 @@ cross-batch pattern found in step 5.
 Flag conflicts the user must decide - two packages on one venue publishing the
 same day, a sign-off that lands wrong on a closure post, stale medical or
 fundraiser facts.
+
+---
+
+## Scheduled run
+
+The same pipeline, with nobody watching. Alex drops the next numbered folders
+by 1am; the run starts at 1:30am Pacific.
+
+- **Never stop to ask.** A decision only he can make goes in the report and the
+  package waits. Everything else proceeds.
+- **Clone upstream first.** `Nutlope/hallmark` and `blader/humanizer`, depth 1.
+  Compare with the commits recorded at the top of `references/hallmark-copy.md`
+  and `references/humanizer.md`. If one moved, read its changelog and diff and
+  apply what touches short spoken scripts and captions to this run. Put the
+  proposed reference update in the report. Do not commit it.
+- **No git writes.** No commit, no push, no edits to this skill. The repo is
+  his public website. Skill changes are proposals in the report.
+- **Tail:** download `_APPROVED-SIGNOFF-TAIL-do-not-delete.wav` (ID in the
+  ledger under `approved_tail`) and pass it to `render_batch.py --tail`. If the
+  sha256 check fails, do scripts and captions only, render nothing, and say so
+  at the top of the report. Never pass `--allow-tail-render`.
+- **Ear-check gate (step 8):** an unconfirmed proper noun does not hold the
+  batch. Render it and list it under "needs an ear check" with the package
+  number. The presenter's name is only ever in the approved tail, so it is
+  never at risk here.
+- **Nothing to do** (no NEW, no REVIEW): no renders, no uploads, no ledger
+  rewrite. A two-line report is the correct output.
+- **Keep the main context small.** `SOURCES.md` files run to 10 KB each. Hand
+  per-package reading and checking to subagents and keep their verdicts, not
+  the files. Downloads land on disk; read them from there.
+- **Report**, in this order: anything blocked; new packages done (number,
+  title, one line on what changed); reviews (number, verdict: re-rendered /
+  document refreshed / caption refreshed / no change, and why); needs an ear
+  check; upstream changes; spend (characters, estimate, wallet before and
+  after); backlog left for tomorrow.

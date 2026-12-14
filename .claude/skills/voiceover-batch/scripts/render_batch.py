@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """Render voiceover bodies + one shared sign-off tail, then join.
 
-Usage:  render_batch.py vo.json outdir [--limit N] [--dry-run]
+Usage:  render_batch.py vo.json outdir [--tail PATH] [--limit N] [--dry-run]
+                         [--allow-tail-render]
+
+  --tail PATH          the approved sign-off tail, downloaded from Drive
+                       (TAIL_DRIVE_NAME in the batch's parent folder; its ID is
+                       in the ledger). Checked against APPROVED_TAIL_SHA256 and
+                       copied into outdir. A fresh session MUST pass this.
+  --allow-tail-render  render a NEW tail. Attended runs only: the name has to be
+                       approved by ear before the new hash replaces
+                       APPROVED_TAIL_SHA256. Never pass this in a scheduled run.
 
 vo.json = {"01": "<body text, WITHOUT the sign-off>", ...}
 
@@ -35,6 +44,16 @@ SIGN      = SIGN_TTS      # what gets rendered and hashed
 CPS   = 18.5      # MEASURED for Alex 1 on turbo. Estimation only - never verification.
 SIDE  = "durations.json"   # file -> API-reported duration, the truth for verification
 KEY   = os.environ.get("HEYGEN_API_KEY", "dummy")   # proxy injects in CCR
+# sha256 of the sign-off tail Alex approved by ear on 2026-12-12 ("Name 2").
+# The tail is the only audio that says his name, so it is never re-rendered on
+# its own: a new render of the same text can land the name differently.
+APPROVED_TAIL_SHA256 = "5aec21c604d6c65694684c24390b6f40a46792f3868428206172b96b080c290c"
+# The file itself lives in Drive, in the batch's parent folder, as
+# TAIL_DRIVE_NAME. Its ID is in the ledger there, never in this public repo.
+TAIL_DRIVE_NAME = "_APPROVED-SIGNOFF-TAIL-do-not-delete.wav"
+# A batch of 16 costs about $0.04. Refuse an estimate this far over it: that is a
+# bug (the wrong file, a whole document passed as a body), not a batch.
+MAX_RUN_USD = 0.50
 
 
 def voice_id():
@@ -99,6 +118,30 @@ def ok(path, text, outdir):
     return abs(got - rec["duration"]) <= 0.5
 
 
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def install_tail(src, tail, outdir):
+    """Copy the approved tail into outdir and record it, after checking it is
+    byte-for-byte the file Alex approved."""
+    got = sha(src)
+    if got != APPROVED_TAIL_SHA256:
+        sys.exit(f"--tail {src} is not the approved sign-off (sha256 {got[:16]}..., "
+                 f"expected {APPROVED_TAIL_SHA256[:16]}...). Do not render a "
+                 f"replacement. Stop and report.")
+    if os.path.abspath(src) != os.path.abspath(tail):
+        with open(src, "rb") as a, open(tail, "wb") as b:
+            b.write(a.read())
+    side = _side(outdir)
+    side[os.path.basename(tail)] = {"duration": dur(tail), "text": th(SIGN)}
+    json.dump(side, open(os.path.join(outdir, SIDE), "w"), indent=1)
+
+
 def render(text, out, vid):
     body = json.dumps({"voice_id": vid, "model": MODEL, "text": text}).encode()
     req = urllib.request.Request(API, data=body, method="POST",
@@ -148,6 +191,8 @@ def main():
     src = sys.argv[1]; outdir = sys.argv[2]
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 16
     dry = "--dry-run" in sys.argv
+    allow_tail = "--allow-tail-render" in sys.argv
+    tail_src = sys.argv[sys.argv.index("--tail") + 1] if "--tail" in sys.argv else None
     os.makedirs(outdir, exist_ok=True)
     d = json.load(open(src))
 
@@ -157,22 +202,42 @@ def main():
                      f"it is the shared tail, rendered once (tts-ops.md).")
 
     tail = os.path.join(outdir, "_signoff.wav")
+    if tail_src:
+        install_tail(tail_src, tail, outdir)
     have_tail = ok(tail, SIGN, outdir)
+    if have_tail and sha(tail) != APPROVED_TAIL_SHA256 and not allow_tail:
+        sys.exit(f"{tail} passes the duration check but is not the approved tail "
+                 f"(sha256 mismatch). Pass --tail with the Drive copy "
+                 f"({TAIL_DRIVE_NAME}). Do not render a replacement.")
+    if not have_tail and not allow_tail:
+        sys.exit(f"no approved sign-off tail in {outdir}. Download "
+                 f"{TAIL_DRIVE_NAME} from the parent folder and pass it with "
+                 f"--tail. A new tail needs Alex's ear first, so this run will "
+                 f"not render one.")
     todo = [(k, t) for k, t in sorted(d.items())
             if not ok(os.path.join(outdir, f"body-{k}.wav"), t, outdir)][:limit]
     chars = sum(len(t) for _, t in todo) + (0 if have_tail else len(SIGN))
 
     print(f"queue {len(todo)}/{len(d)}  {chars} chars  est ${chars/1e6*4:.4f}")
-    print(f"sign-off tail: {'cached' if have_tail else 'will render once'}")
+    print(f"sign-off tail: {'approved, sha256 ok' if have_tail else 'WILL RENDER A NEW ONE - needs ear approval'}")
+    if chars / 1e6 * 4 > MAX_RUN_USD:
+        sys.exit(f"estimate ${chars/1e6*4:.2f} is over the ${MAX_RUN_USD:.2f} per-run "
+                 f"cap. A normal batch of 16 is about $0.04. Check vo.json.")
     if dry:
         for k, _ in todo: print(f"   would render {k}")
         return
 
     vid = voice_id(); print(f"voice {VOICE_NAME!r} resolved, ACTIVE")
-    before = wallet(); print(f"wallet before: {before}")
+    before = float(wallet()); print(f"wallet before: {before}")
+    if before < chars / 1e6 * 4:
+        sys.exit(f"wallet ${before:.2f} is below this run's estimate. Nothing "
+                 f"rendered. Alex needs to top up HeyGen.")
 
     if not have_tail:
-        print("rendering shared sign-off"); render(SIGN, tail, vid); time.sleep(2.6)
+        print("rendering a NEW sign-off tail (--allow-tail-render)")
+        render(SIGN, tail, vid); time.sleep(2.6)
+        print(f"  new tail sha256 {sha(tail)} - NOT approved. Get Alex's ear on it, "
+              f"then record it as APPROVED_TAIL_SHA256 and upload it to Drive.")
 
     for k, t in todo:
         b = os.path.join(outdir, f"body-{k}.wav")
@@ -213,7 +278,7 @@ def main():
         json.dump(side, open(os.path.join(outdir, SIDE), "w"), indent=1)
         print(f"  {f'rejoined ({why})' if why else 'joined'} {o}  {got:.2f}s")
 
-    after = wallet(); delta = before - after
+    after = float(wallet()); delta = before - after
     est = chars / 1e6 * 4.0
     print(f"wallet after: {after}   delta ${delta:.2f}   est ${est:.4f}")
     # The wallet reports in WHOLE CENTS. Below ~$0.10 of expected spend a single
@@ -223,7 +288,7 @@ def main():
         print(f"  (guard not armed: estimate ${est:.4f} is under the $0.10 floor "
               f"where whole-cent rounding dominates)")
     elif delta > est * 1.6:
-        print("  WALLET GUARD: delta over 1.6x estimate - STOP and escalate.")
+        sys.exit("  WALLET GUARD: delta over 1.6x estimate - STOP and escalate.")
     elif delta < est * 0.5:
         print("  (under estimate - rounding, not an alarm)")
 

@@ -1,6 +1,10 @@
 # Hallmark copy rules
 
-From Nutlope/hallmark v2.0.0, `references/craft.md` § 6 (Copy) only.
+From Nutlope/hallmark v2.0.0, commit `04977e15f3dfd6ee4b74c887dac3eb52665d6c92`
+(2026-11-11), `skills/hallmark/references/craft.md` § 6 (Copy) only. That file
+last changed 2026-10-21. Before each run, clone upstream and run
+`git log -1 --format=%H -- skills/hallmark/references/craft.md`; if it is newer
+than 45af70a, read the § 6 diff and fold in what applies.
 
 The rest of that skill is web UI design - CSS, OKLCH tokens, focus rings, hero
 dimensions. It has nothing to say about prose. Do not load it for this work.
