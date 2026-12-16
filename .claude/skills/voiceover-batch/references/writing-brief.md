@@ -30,8 +30,8 @@ Need a realtor in <place>? Alex Bradeis, your nomad realtor. LETS GET YOU OUT TH
   you". Not "I am Alex Bradeis, and...".
 - Changing the clip's wording means a new recording and Alex's ear on it
   before it ships. Changing it per script is not possible. Don't.
-- Folders 1-32 used the earlier sign-off, `I'm Alex Bradeis. LETS GET YOU OUT
-  THE HOUSE`. Their audio is done; leave them.
+- Folders 1-32 were built with the earlier sign-off and switched to this one
+  on 2026-12-16 (fundraisers held for Alex's call).
 
 ---
 

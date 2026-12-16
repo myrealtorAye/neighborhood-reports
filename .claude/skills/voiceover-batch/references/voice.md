@@ -25,8 +25,11 @@ YOU OUT THE HOUSE` is the shared tail, rendered **once**, approved by ear
 (take 4 of 4, 2026-12-16) and concatenated onto every body. See `tts-ops.md`.
 Do not rewrite "your nomad realtor"; do not add the name anywhere else.
 
-Folders 1-32 carry the earlier sign-off, `I'm Alex Bradeis. LETS GET YOU OUT
-THE HOUSE`, and keep it.
+Folders 1-32 were built with the earlier sign-off, `I'm Alex Bradeis. LETS
+GET YOU OUT THE HOUSE`. On 2026-12-16 all but the held fundraisers were
+switched: their body audio was kept and "Need a realtor in <place>?" plus the
+approved tail were joined on. A package the ledger marks HELD is waiting on
+Alex: do not process it unattended.
 
 ## The city-name opener
 
