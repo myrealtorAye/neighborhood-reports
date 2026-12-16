@@ -19,6 +19,35 @@ ABBREV = re.compile(
     r'No|Vol|Dept|Est|Approx|Incl|vs|etc|dba)\.'
 )
 
+# Hard rule 6 on the FINAL spoken text. Bodies spell numbers out for speech, so
+# a digit-only scan is blind exactly where it matters ("nine a m", "twelve
+# dollars", "one twenty Main Street"). render_batch.py blocks on any hit.
+NUM = (r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+       r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|"
+       r"forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)")
+NUMS = rf"{NUM}(?:[ -]{NUM})*"
+RULE6 = [
+    ("clock time", rf"\b\d{{1,2}}\s*(?:AM|PM|a\.m\.|p\.m\.)(?!\w)|\b\d{{1,2}}:\d{{2}}\b"),
+    ("clock time", rf"\b{NUMS}\s+(?:a\.?\s?m\b\.?|p\.?\s?m\b\.?|o'clock\b)"),
+    ("clock time", r"\b(?:until|till|til|from|at|to)\s+(?:noon|midnight)\b"),
+    ("price", r"\$\s?\d|\b(?:dollars?|bucks|cents)\b"),
+    ("street number", r"\b\d{3,5}\s+[A-Z][a-z]+(?:\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Way|Drive|Dr))?"),
+    ("street number", rf"\b{NUMS}\s+(?:[A-Z][a-z]+\s+){{1,3}}(?:Street|Avenue|Boulevard|Road|Drive|Lane|Way|Court|Place|Parkway)\b"),
+    ("phone", r"\b\d{3}[-. )]\s?\d{3}[-. ]\d{4}\b"),
+    ("parking", r"\bparking\b"),
+]
+
+
+def rule6_hits(text):
+    """[(kind, matched text)] for every hard rule 6 violation in a spoken body."""
+    body = text.replace(SIG, "")
+    out = []
+    for kind, rx in RULE6:
+        for m in re.finditer(rx, body, re.I if kind in ("clock time", "price", "parking") else 0):
+            out.append((kind, m.group(0)))
+    return out
+
+
 def main(path):
     d = json.load(open(path))
     hits = collections.defaultdict(lambda: collections.defaultdict(set))
@@ -47,14 +76,8 @@ def main(path):
         for m in re.findall(r"\b[A-Z][\w']*-[A-Za-z0-9][\w']*", body):
             hits["hyphen in a name - judge by ear"][m].add(k)
         # --- hard rule 6 violations ---
-        for m in re.findall(r'\b\d{1,2}\s*(?:AM|PM|a\.m\.|p\.m\.)\b', body):
-            rule6[f"clock time: {m}"].add(k)
-        for m in re.findall(r'\b\d{1,2}:\d{2}\b', body):
-            rule6[f"clock time: {m}"].add(k)
-        for m in re.findall(r'\$\d[\d,]*', body):
-            rule6[f"price: {m}"].add(k)
-        for m in re.findall(r'\b\d{3,5}\s+[A-Z][a-z]+(?:\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Way|Drive|Dr))?', body):
-            rule6[f"street number: {m}"].add(k)
+        for kind, m in rule6_hits(t):
+            rule6[f"{kind}: {m}"].add(k)
 
     print(f"{len(d)} scripts, {sum(len(v) for v in d.values())} chars, "
           f"est ${sum(len(v) for v in d.values())/1e6*4:.4f}")

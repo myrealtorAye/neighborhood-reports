@@ -230,6 +230,18 @@ def main():
                      f"Hallmark + Humanizer record on their final text.")
         print(f"pass gate: {len(d)}/{len(d)} packages have Hallmark + Humanizer on final text")
 
+    # Hard rule 6 always blocks, even with --skip-pass-check: no hours, prices,
+    # street numbers, phone numbers or parking in a spoken body, spelled out or not.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import scan_hazards
+    r6 = {k: scan_hazards.rule6_hits(t) for k, t in d.items()}
+    r6 = {k: v for k, v in r6.items() if v}
+    if r6:
+        for k, v in r6.items():
+            print(f"RULE 6 {k}: " + ", ".join(f"{a} '{b}'" for a, b in v[:4]))
+        sys.exit(f"refusing to render: {len(r6)} scripts carry hours/prices/addresses/"
+                 f"parking. Move them to the caption, re-run both passes, re-record.")
+
     for k, t in d.items():
         if SIGN_TTS in t or SIGN_TEXT in t or "LETS GET YOU OUT THE HOUSE" in t:
             sys.exit(f"script {k} still contains the sign-off inline. Strip it - "
