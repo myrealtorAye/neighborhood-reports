@@ -24,17 +24,24 @@ The ledger is a Drive file, never a repo file. This script only reads it.
 """
 import difflib, json, re, sys
 
-# The sign-off comes in three shapes in the user's originals: "I am Alex Bradeis
-# - LETS GET YOU OUT THE HOUSE", "I'm Alex Bradeis. LETS ...", and the bare
-# tagline in packages that leave the name out. All three are the shared tail,
-# not part of the body.
+# The sign-off comes in several shapes in the user's originals: "I am Alex
+# Bradeis - LETS GET YOU OUT THE HOUSE", "I'm Alex Bradeis. LETS ...", the bare
+# tagline in packages that leave the name out, and (from 2026-12-16, folder 33
+# on) "Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE". All of
+# them are the shared tail, not part of the body. "Need a realtor in <place>?"
+# varies per package, so it stays in the body.
 SIGNOFF = re.compile(
-    r"\s*(?:I(?:'|’)?m\s+Alex\s+Bradeis\W*|I\s+am\s+Alex\s+Bradeis\W*)?"
+    r"\s*(?:I(?:'|\u2019)?m\s+Alex\s+Bradeis\W*|I\s+am\s+Alex\s+Bradeis\W*"
+    r"|Alex\s+Bradeis\W*your\s+nomad\s+realtor\W*)?"
     r"LETS\s+GET\s+YOU\s+OUT\s+THE\s+HOUSE\W*$",
     re.I)
 
 
 def vo(text):
+    """The voiceover body. Two document shapes exist: the older one keeps it
+    under a '## Voiceover' heading (with a shot list after it); from folder 33
+    the user's SCRIPT.md is a '# Title' line and the voiceover paragraph, with
+    no other headings."""
     lines, keep = text.splitlines(), []
     on = False
     for ln in lines:
@@ -46,8 +53,12 @@ def vo(text):
         if on:
             keep.append(ln)
     if not on and not keep:
-        raise SystemExit("no '## Voiceover' section found")
+        if any(ln.startswith("## ") for ln in lines):
+            raise SystemExit("no '## Voiceover' section found")
+        keep = [ln for ln in lines if not ln.startswith("# ")]
     body = " ".join(" ".join(keep).split())
+    if not body:
+        raise SystemExit("no voiceover text found")
     return SIGNOFF.sub("", body).strip()
 
 

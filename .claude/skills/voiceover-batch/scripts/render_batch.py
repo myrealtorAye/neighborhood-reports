@@ -22,7 +22,7 @@ Design (see references/tts-ops.md):
   - verification is by DURATION, never file size
   - source renders are never deleted
 """
-import hashlib, json, os, subprocess, sys, time, urllib.request, urllib.error
+import hashlib, json, os, re, subprocess, sys, time, urllib.request, urllib.error
 
 API   = "https://api.heygen.com/v3/models/audio/tts"
 WALL  = "https://api.heygen.com/v3/users/me"
@@ -33,21 +33,24 @@ MODEL = "heygen-voice-1-turbo"                   # explicit, never inherited
 #               name because the real spelling "Bradeis" is read "brah-DAY-us":
 #               -eis is a two-vowel sequence and English TTS splits it into
 #               "day-us". "Braydiss" was chosen by ear on 2026-12-12 from eight
-#               candidates that differed in syllable count, stress and vowel,
-#               each rendered in THIS EXACT sentence. See references/spoken-map.json.
+#               candidates that differed in syllable count, stress and vowel.
+#               The outro changed on 2026-12-16 to the line below; he picked
+#               take 4 of four renders of it by ear. See references/spoken-map.json.
 #   SIGN_TEXT - the real spelling, for humans: ID3 metadata, script documents,
 #               captions. NEVER send this to the engine.
 # Never put a respelling in a document or a real spelling in an API call.
-SIGN_TTS  = "I'm Alex Braydiss. LETS GET YOU OUT THE HOUSE"
-SIGN_TEXT = "I'm Alex Bradeis. LETS GET YOU OUT THE HOUSE"
+SIGN_TTS  = "Alex Braydiss, your nomad realtor. LETS GET YOU OUT THE HOUSE"
+SIGN_TEXT = "Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE"
 SIGN      = SIGN_TTS      # what gets rendered and hashed
 CPS   = 18.5      # MEASURED for Alex 1 on turbo. Estimation only - never verification.
 SIDE  = "durations.json"   # file -> API-reported duration, the truth for verification
 KEY   = os.environ.get("HEYGEN_API_KEY", "dummy")   # proxy injects in CCR
-# sha256 of the sign-off tail Alex approved by ear on 2026-12-12 ("Name 2").
+# sha256 of the sign-off tail Alex approved by ear on 2026-12-16 (take 4 of the
+# "your nomad realtor" outro). The previous one (2026-12-12, "I'm Alex ...",
+# 5aec21c6...) is retired: it is still the audio in packages 1-32.
 # The tail is the only audio that says his name, so it is never re-rendered on
 # its own: a new render of the same text can land the name differently.
-APPROVED_TAIL_SHA256 = "5aec21c604d6c65694684c24390b6f40a46792f3868428206172b96b080c290c"
+APPROVED_TAIL_SHA256 = "db62b024e4fb32864ed77840b8d91a9a8e988e5e5f09d5848e46956e6eacd6d9"
 # The file itself lives in Drive, in the batch's parent folder, as
 # TAIL_DRIVE_NAME. Its ID is in the ledger there, never in this public repo.
 TAIL_DRIVE_NAME = "_APPROVED-SIGNOFF-TAIL-do-not-delete.wav"
@@ -200,6 +203,10 @@ def main():
         if SIGN_TTS in t or SIGN_TEXT in t or "LETS GET YOU OUT THE HOUSE" in t:
             sys.exit(f"script {k} still contains the sign-off inline. Strip it - "
                      f"it is the shared tail, rendered once (tts-ops.md).")
+        if re.search(r"Bradeis|Braydiss|nomad realtor", t, re.I):
+            sys.exit(f"script {k} says the name or 'nomad realtor' in the body. "
+                     f"The name is only ever in the approved tail. The body ends "
+                     f"on 'Need a realtor in <place>?'.")
 
     tail = os.path.join(outdir, "_signoff.wav")
     if tail_src:
@@ -260,7 +267,9 @@ def main():
         # does not catch it either: the stale join sat 0.12s from the new
         # expected length, inside any sane tolerance. The text hash does catch
         # it, so the joined file gets a sidecar record exactly like a body.
-        if ok(o, t, outdir):
+        # The joined file's record covers body AND tail text, so a new
+        # approved tail re-joins every package rendered with the old one.
+        if ok(o, t + " " + SIGN, outdir):
             continue
         prev = _side(outdir).get(os.path.basename(o))
         # Distinguish the two reasons so the log can be trusted: a file with no
@@ -274,7 +283,7 @@ def main():
         if abs(got - exp) > 0.25:
             sys.exit(f"JOIN DRIFT on {o}: {got:.2f}s vs expected {exp:.2f}s")
         side = _side(outdir)
-        side[os.path.basename(o)] = {"duration": got, "text": th(t)}
+        side[os.path.basename(o)] = {"duration": got, "text": th(t + " " + SIGN)}
         json.dump(side, open(os.path.join(outdir, SIDE), "w"), indent=1)
         print(f"  {f'rejoined ({why})' if why else 'joined'} {o}  {got:.2f}s")
 

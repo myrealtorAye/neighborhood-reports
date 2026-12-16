@@ -165,7 +165,10 @@ Then set the entry's `basis` to the newest `modifiedTime` you read, set
 
 ### 2. Read
 
-Per package read `SCRIPT.md`, `CAPTION.txt`, and `SOURCES.md`. `SOURCES.md`
+Per package read `SCRIPT.md`, `CAPTION.txt`, and `SOURCES.md`. Two
+`SCRIPT.md` shapes exist: older ones keep the voiceover under `## Voiceover`
+with a shot list after it; from folder 33 it is a `# Title` line and the
+voiceover paragraph. `scripts/ledger.py vo` reads both. `SOURCES.md`
 matters: it is the only check on whether a fact is real, and it carries
 publishing constraints (e.g. "do not mention eviction or unpaid rent").
 
@@ -308,7 +311,9 @@ call. In short:
 - **Not** `/v3/voices/speech`: it defaults to the orca engine, which the user
   has rejected.
 - The shared sign-off is **one approved file, concatenated onto every body**.
-  Never bake it into a body. Download it from the parent folder and pass it
+  Since 2026-12-16 it says "Alex Bradeis, your nomad realtor. LETS GET YOU
+  OUT THE HOUSE" (`references/voice.md`). Each body ends on its own "Need a
+  realtor in <place>?" and never says the name. Never bake the tail into a body. Download it from the parent folder and pass it
   with `--tail`; the script refuses a tail whose sha256 is not the approved
   one, and refuses to render a new tail unless told `--allow-tail-render`,
   which needs Alex's ear on the result before its hash is recorded.
@@ -323,9 +328,11 @@ Into the package's own folder. A package processed for the first time gets
 `SCRIPT-v2.md`. A package that already has one keeps its current document name
 (batch 1 is on `SCRIPT-v3.md`); do not invent a new version number.
 
-- `SCRIPT-v2.md` - header and constraints, the rewritten voiceover, the shot
-  list copied verbatim with every `ADDED` and `REMOVED` block, and a "What
-  changed" section naming the rule behind each edit. Another agent builds the
+- `SCRIPT-v2.md` - header and constraints, the rewritten voiceover (outro
+  included, real spelling), the shot list copied verbatim with every `ADDED`
+  and `REMOVED` block when the original has them (from folder 33 the user's
+  SCRIPT.md is just a title and the voiceover), and a "What changed" section
+  naming the rule behind each edit. Another agent builds the
   video from this document, so a photo the user added must be in it.
 - `CAPTION-v2.txt` - the rewritten caption.
 - `VO-<nn>-<slug>.mp3` - the rendered voiceover.

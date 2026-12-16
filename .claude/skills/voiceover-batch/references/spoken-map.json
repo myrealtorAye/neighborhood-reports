@@ -8,7 +8,8 @@
       "verified": "2026-12-12",
       "verified_how": "Chosen by ear from eight candidates that differed in SYLLABLE COUNT, STRESS POSITION and VOWEL (Braydis, Braydiss, Braydice, Braddis, Brahdis, Brudice, Braydays, Bradeez), each rendered as its own file in the exact production sentence \"I'm Alex <name>. LETS GET YOU OUT THE HOUSE\". He named one: number 2.",
       "why_a_respelling_is_needed": "The real spelling 'Bradeis' renders as 'brah-DAY-us'. '-eis' is a two-vowel sequence and English TTS splits it into 'day-us', the same way it does in 'Aeneas'. This is a predictable grapheme failure, not a one-off.",
-      "never": "Never put 'Braydiss' in a script document, caption, or anything a person reads. It is API input only. The written name is always 'Bradeis'."
+      "never": "Never put 'Braydiss' in a script document, caption, or anything a person reads. It is API input only. The written name is always 'Bradeis'.",
+      "outro_2026_12_16": "New outro 'Alex Braydiss, your nomad realtor. LETS GET YOU OUT THE HOUSE' rendered four times on 2026-12-16 (heygen-voice-1-turbo, Alex 1). He listened to all four and named take 4. That file is the approved tail (sha256 db62b024e4fb3286...). The respelling stays 'Braydiss'."
     }
   },
   "blocking": {},

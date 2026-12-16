@@ -2,11 +2,12 @@
 
 Byte-identical. A rule that flags one of these is wrong, not the line.
 
-## The sign-off
+## The outro
 
-    LETS GET YOU OUT THE HOUSE
+    Need a realtor in <place>? Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE
 
-All caps, no apostrophe.
+His wording, current since 2026-12-16 (folder 33 on). `LETS GET YOU OUT THE
+HOUSE` is all caps, no apostrophe.
 
 **It goes in every video. No exceptions.** Not a tone judgement, not a per-post
 call - the format is the brand, and a closure post or a fundraiser gets it the
@@ -15,9 +16,17 @@ same as a market roundup.
 This was got wrong once by reasoning from tone and dropping it from the closure
 and fundraiser packages. The "no presenter branding" constraint in those briefs
 forbids a **name, handle, license or brokerage**. A tagline is none of those.
+A package whose header forbids his name is the one exception to the name part:
+say so in the report and do not render it until he decides.
 
-Because it is universal, it is the shared tail for speech: rendered **once** and
-concatenated onto all 16 bodies. See `tts-ops.md`.
+How it is spoken: `Need a realtor in <place>?` is the last sentence of the
+body, because the place changes. `Alex Bradeis, your nomad realtor. LETS GET
+YOU OUT THE HOUSE` is the shared tail, rendered **once**, approved by ear
+(take 4 of 4, 2026-12-16) and concatenated onto every body. See `tts-ops.md`.
+Do not rewrite "your nomad realtor"; do not add the name anywhere else.
+
+Folders 1-32 carry the earlier sign-off, `I'm Alex Bradeis. LETS GET YOU OUT
+THE HOUSE`, and keep it.
 
 ## The city-name opener
 

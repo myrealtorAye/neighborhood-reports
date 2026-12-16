@@ -9,22 +9,29 @@ human reader to smooth over an odd spelling. Write for the ear.
 
 ---
 
-## 1. The sign-off - the one structural rule
+## 1. The outro - the one structural rule
 
-Every voiceover ends with **exactly** this line, on its own, as the last line:
+Every voiceover ends with **exactly** these two sentences, as the last line
+(current since 2026-12-16, folder 33 on):
 
 ```
-I'm Alex Bradeis. LETS GET YOU OUT THE HOUSE
+Need a realtor in <place>? Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE
 ```
 
-- It appears **once**. Do not also put the name in the body.
-  *(Broke in 4 of 16: scripts 29-32 opened "I am Alex Bradeis, and this is the
-  route..." and then closed on a bare "LETS GET YOU OUT THE HOUSE" - so the
-  name got said twice once the shared sign-off was appended.)*
+- `<place>` is the city or region the video is about ("Roseville", "the East
+  Bay"). That question is read as part of the body.
+- `Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE` is one
+  approved audio clip joined onto every video. Write it exactly like this.
+- The name appears **once**. Do not also put it in the body.
+  *(Broke in 4 of 16 in folders 17-32: scripts opened "I am Alex Bradeis, and
+  this is the route..." and the name got said twice once the shared clip was
+  appended.)*
 - Say "Here's the route I'd send your family on" or "Here's where I'd send
   you". Not "I am Alex Bradeis, and...".
-- The sign-off is rendered once and joined onto every video. Changing its
-  wording costs one render. Changing it per-script costs sixteen. Don't.
+- Changing the clip's wording means a new recording and Alex's ear on it
+  before it ships. Changing it per script is not possible. Don't.
+- Folders 1-32 used the earlier sign-off, `I'm Alex Bradeis. LETS GET YOU OUT
+  THE HOUSE`. Their audio is done; leave them.
 
 ---
 
@@ -186,8 +193,9 @@ Five searches, two minutes:
 4. `St.` / `Mt.` / any capitalised word followed by a period mid-sentence -> spell out
 5. Open every script's first sentence side by side -> no two should use the same arrival verb
 
-Then: is the sign-off the last line of every script, exactly once, with the
-name nowhere else in the body?
+Then: does every script end on "Need a realtor in <place>? Alex Bradeis, your
+nomad realtor. LETS GET YOU OUT THE HOUSE", exactly once, with the name nowhere
+else in the body?
 
 ---
 
