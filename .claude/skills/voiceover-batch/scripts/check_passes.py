@@ -11,6 +11,9 @@ names. passes.json:
             "humanizer.md":     "<sha256 of the file as read>"},
   "vo_file": "vo.txt",                 # spoken body, as sent to the voice engine
   "caption_file": "CAPTION.txt",
+  "spoken_file": "spoken.txt",         # optional: the text actually sent to the voice
+                                       # engine, when it differs from vo_file
+  "speech_map": [{"written": "BB.Q", "spoken": "Bee Bee Q"}],   # optional respellings
   "vo":      {"text_sha256": "...", "hallmark": {...}, "humanizer": {...}},
   "caption": {"text_sha256": "...", "hallmark": {...}, "humanizer": {...}}
 }
@@ -24,6 +27,10 @@ a missing key is a pattern nobody looked at.
 text_sha256 is sha256 of the text with whitespace collapsed to single spaces.
 It ties the record to the final text, so any edit made after the passes fails
 the gate until the passes are re-run on the new text.
+
+spoken_file may differ from vo_file ONLY by speech preparation: digits spelled
+out, abbreviations expanded, case, punctuation, and the respellings declared in
+speech_map. Anything else is an unreviewed content change and fails the gate.
 
 Exit 0 only when every package passes. render_batch.py runs this for every
 package it is asked to render (--passes-root).
@@ -50,6 +57,55 @@ def sha_file(p):
     return hashlib.sha256(open(p, "rb").read()).hexdigest()
 
 
+NUMW = set("""zero oh one two three four five six seven eight nine ten eleven twelve thirteen
+fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy
+eighty ninety hundred thousand million billion first second third fourth fifth sixth seventh
+eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth
+eighteenth nineteenth twentieth thirtieth hundredth thousandth and""".split())
+EXPAND = {"st": "saint street", "mt": "mount", "ave": "avenue", "blvd": "boulevard",
+          "rd": "road", "dr": "drive doctor", "n": "north", "s": "south", "e": "east", "w": "west",
+          "sf": "san francisco", "us": "u s united states", "jr": "junior", "sr": "senior",
+          "jan": "january", "feb": "february", "mar": "march", "apr": "april", "jun": "june",
+          "jul": "july", "aug": "august", "sep": "september", "sept": "september", "oct": "october",
+          "nov": "november", "dec": "december", "mon": "monday", "tue": "tuesday", "tues": "tuesday",
+          "wed": "wednesday", "thu": "thursday", "thurs": "thursday", "fri": "friday",
+          "sat": "saturday", "sun": "sunday", "am": "a m", "pm": "p m", "&": "and", "%": "percent",
+          "+": "plus and", "th": "", "nd": "", "rd": "", "vs": "versus", "no": "number"}
+SPOKEN_OK = NUMW | {w for v in EXPAND.values() for w in v.split()}
+
+
+def _tok(t):
+    return re.findall(r"[a-z]+|\d+|[&%+]", t.lower())
+
+
+def speech_equivalent(written, spoken, speech_map=()):
+    """[] if `spoken` is `written` after speech prep only, else the differences."""
+    import difflib
+    for m in speech_map or ():
+        w, sp = m.get("written", ""), m.get("spoken", "")
+        if not w or len(w.split()) > 4 or len(sp.split()) > 6:
+            return [f"speech_map entry not a short respelling: {m}"]
+        written = re.sub(re.escape(w), sp, written, flags=re.I)
+    a, b = _tok(written), _tok(spoken)
+    bad = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            continue
+        ws, ss = a[i1:i2], b[j1:j2]
+        num = lambda xs: all(x.isdigit() or x in EXPAND for x in xs)
+        said = lambda xs: all(x in SPOKEN_OK for x in xs)
+        sfx = lambda xs: all(x in ("th", "nd", "rd", "st") for x in xs)
+        # speech prep in either direction: "24" <-> "twenty four", "SF" <-> "San Francisco"
+        if ws and num(ws) and said(ss) and (ss or sfx(ws)):
+            continue
+        if ss and num(ss) and said(ws) and (ws or sfx(ss)):
+            continue
+        if (not ws and all(x == "and" for x in ss)) or (not ss and all(x == "and" for x in ws)):
+            continue
+        bad.append(f"'{' '.join(ws)}' -> '{' '.join(ss)}'")
+    return bad
+
+
 def lint_vo(t):
     """Mechanical leftovers a real pass cannot leave in a spoken body."""
     bad = []
@@ -63,6 +119,12 @@ def lint_vo(t):
     if re.search(r"\bhere'?s (the thing|what you need)|\bhonestly\?|nobody tells you", t, re.I):
         bad.append("staged run-up (Humanizer §4)")
     return bad
+
+
+def render_text_file(pkg):
+    """The file whose text the voice engine must receive for this package."""
+    rec = json.load(open(os.path.join(pkg, "passes.json")))
+    return os.path.join(pkg, rec.get("spoken_file") or rec["vo_file"])
 
 
 def check(pkg):
@@ -108,6 +170,15 @@ def check(pkg):
                     if a and a not in norm(text):
                         errs.append(f"{part}.{tool}.{k}: edit not in final text: '{a[:60]}'")
         if part == "vo":
+            spf = rec.get("spoken_file")
+            if spf:
+                if not os.path.exists(os.path.join(pkg, spf)):
+                    errs.append(f"spoken_file not found: {spf}")
+                else:
+                    spoken = open(os.path.join(pkg, spf), encoding="utf-8").read()
+                    diff = speech_equivalent(text, spoken, rec.get("speech_map"))
+                    errs += [f"spoken text differs beyond speech prep: {d}" for d in diff[:6]]
+                    text = spoken
             errs += [f"vo: {b}" for b in lint_vo(text)]
     return errs
 

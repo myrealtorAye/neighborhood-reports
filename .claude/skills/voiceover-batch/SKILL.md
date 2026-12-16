@@ -282,6 +282,13 @@ Run `scripts/scan_hazards.py` over every voiceover. It reports:
   should already be gone from the voiceover. A hit here means rule 6 was
   missed; remove the data, do not respell it.
 
+**The gate covers the spoken text too.** When the text sent to the voice
+engine differs from the gated voiceover, save it as `spoken.txt` and set
+`"spoken_file"` in `passes.json`. It may differ ONLY by speech prep: numerals
+spelled out, abbreviations expanded, case, punctuation, and name respellings
+declared in `"speech_map"`. `check_passes.py` compares the two word by word and
+fails on anything else, so speech prep can never carry an unreviewed edit.
+
 **Spell it out rather than hope**, for what legitimately remains. Spelling out
 removes the collision; a space does not. Deterministic fixes need no test:
 `Mt.` -> `Mount`, `N.` -> `North`, ALL-CAPS brand names -> title case.

@@ -215,10 +215,9 @@ def main():
             pkg = os.path.join(passes_root, k)
             errs = check_passes.check(pkg)
             try:
-                rec = json.load(open(os.path.join(pkg, "passes.json")))
-                vo_now = open(os.path.join(pkg, rec["vo_file"]), encoding="utf-8").read()
+                vo_now = open(check_passes.render_text_file(pkg), encoding="utf-8").read()
                 if check_passes.norm(vo_now) != check_passes.norm(t):
-                    errs.append("text in the render queue differs from the vo file the passes cover")
+                    errs.append("text in the render queue differs from the gated spoken/vo file")
             except Exception:
                 pass
             if errs:
