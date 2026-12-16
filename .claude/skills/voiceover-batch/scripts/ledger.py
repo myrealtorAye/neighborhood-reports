@@ -42,6 +42,11 @@ SIGNOFF = re.compile(
 VO_HEAD = re.compile(r"(voiceover|spoken script|script\b(?!\s*notes))", re.I)
 
 
+# A writer's note line such as "Word count: 81 spoken words" sometimes sits inside
+# the voiceover section. It is not spoken, and it hides the sign-off from SIGNOFF.
+WORDCOUNT = re.compile(r"^\s*[*_(]*\s*word count\b", re.I)
+
+
 def vo(text):
     """The voiceover body. Shapes seen: the older one keeps it under a
     '## Voiceover' heading (a shot list after it); some from folder 33 use
@@ -55,12 +60,12 @@ def vo(text):
                 break
             on = bool(VO_HEAD.match(ln[3:].strip()))
             continue
-        if on:
+        if on and not WORDCOUNT.match(ln):
             keep.append(ln)
     if not on and not keep:
         if any(ln.startswith("## ") for ln in lines):
             raise SystemExit("no voiceover section found (## Voiceover / ## Spoken script / ## Script)")
-        keep = [ln for ln in lines if not ln.startswith("# ")]
+        keep = [ln for ln in lines if not ln.startswith("# ") and not WORDCOUNT.match(ln)]
     body = " ".join(" ".join(keep).split())
     if not body:
         raise SystemExit("no voiceover text found")
