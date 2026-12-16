@@ -196,8 +196,39 @@ def main():
     dry = "--dry-run" in sys.argv
     allow_tail = "--allow-tail-render" in sys.argv
     tail_src = sys.argv[sys.argv.index("--tail") + 1] if "--tail" in sys.argv else None
+    passes_root = sys.argv[sys.argv.index("--passes-root") + 1] if "--passes-root" in sys.argv else None
     os.makedirs(outdir, exist_ok=True)
     d = json.load(open(src))
+
+    # Gate: no audio for text that has not been through Hallmark then Humanizer.
+    # Every key must have <passes-root>/<key>/passes.json recorded on the exact
+    # text being rendered (check_passes.py). --skip-pass-check is only for
+    # re-rendering text that already passed, e.g. a tail-only re-join.
+    if "--skip-pass-check" not in sys.argv:
+        if not passes_root:
+            sys.exit("refusing to render: give --passes-root DIR (DIR/<key>/passes.json per "
+                     "package). Steps 3-4 must be recorded first - see SKILL.md.")
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import check_passes
+        bad = {}
+        for k, t in d.items():
+            pkg = os.path.join(passes_root, k)
+            errs = check_passes.check(pkg)
+            try:
+                rec = json.load(open(os.path.join(pkg, "passes.json")))
+                vo_now = open(os.path.join(pkg, rec["vo_file"]), encoding="utf-8").read()
+                if check_passes.norm(vo_now) != check_passes.norm(t):
+                    errs.append("text in the render queue differs from the vo file the passes cover")
+            except Exception:
+                pass
+            if errs:
+                bad[k] = errs
+        if bad:
+            for k, errs in bad.items():
+                print(f"FAIL {k}: " + " | ".join(errs[:4]))
+            sys.exit(f"refusing to render: {len(bad)}/{len(d)} packages have no complete "
+                     f"Hallmark + Humanizer record on their final text.")
+        print(f"pass gate: {len(d)}/{len(d)} packages have Hallmark + Humanizer on final text")
 
     for k, t in d.items():
         if SIGN_TTS in t or SIGN_TEXT in t or "LETS GET YOU OUT THE HOUSE" in t:

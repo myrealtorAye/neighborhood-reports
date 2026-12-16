@@ -177,7 +177,15 @@ user's name, handle, license or brokerage anywhere in the video.
 
 ### 3. Pass one - Hallmark copy rules
 
-Apply `references/hallmark-copy.md` to the voiceover **and the caption**.
+**Read `references/hallmark-copy.md` in full, every run - never skim its
+headings.** It is under 2 KB. Then apply it to the voiceover **and the
+caption**, line by line.
+
+Record the pass in the package's `passes.json` (schema in
+`scripts/check_passes.py`): the file's sha256, then for the voiceover and for
+the caption one entry per check - `swap_test`, `three_tests`,
+`refused_phrases`, `punctuation` - each a list of `{"before","after"}` edits,
+`[]` when checked and clean.
 
 This is the only part of the Hallmark skill that applies to prose. The rest of
 that skill is web UI design (CSS, OKLCH tokens, focus rings) and is irrelevant
@@ -185,7 +193,19 @@ here - do not load it.
 
 ### 4. Pass two - Humanizer
 
-Apply `references/humanizer.md` to the voiceover **and the caption**.
+**Read `references/humanizer.md` in full, every run** (about 6 KB; all 26
+patterns). Apply it to the voiceover **and the caption**, after pass one.
+
+Record it in the same `passes.json`: one key per pattern, `§1` ... `§26`, for
+the voiceover and for the caption, each a list of edits or `[]`. Then write
+`text_sha256` for both texts and run `scripts/check_passes.py <pkg dir>`. It
+must print `ok`. A key left out is a pattern nobody checked, and an edit made
+after the record (a fact fix, a cross-batch change) breaks the hash: re-run
+both passes on the changed text and re-record.
+
+**No pass record, no audio.** `render_batch.py` refuses to render any package
+whose `passes.json` is missing, incomplete, recorded against an older
+reference file, or recorded on different text from the text being rendered.
 
 **Order matters.** Humanizer runs second, so it wins every conflict. The live
 conflict is quotation marks: Hallmark wants curly, Humanizer §21 wants straight.
@@ -303,7 +323,11 @@ then render. Rendering first means a late correction to the text invalidates
 audio that is already paid for, and that is how a batch gets rendered twice.
 
 
-`scripts/render_batch.py`. See `references/tts-ops.md` before the first paid
+`scripts/render_batch.py QUEUE.json OUTDIR --tail TAIL.wav --passes-root DIR`,
+where `DIR/<key>/passes.json` exists for every key in the queue (step 4). The
+script runs the pass gate first and renders nothing if one package fails.
+`--skip-pass-check` exists only for a tail-only re-join of audio whose text
+already passed. See `references/tts-ops.md` before the first paid
 call. In short:
 
 - `POST /v3/models/audio/tts`, `model: heygen-voice-1-turbo`, voice Alex 1.
