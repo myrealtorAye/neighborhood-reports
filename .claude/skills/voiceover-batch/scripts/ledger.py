@@ -37,24 +37,29 @@ SIGNOFF = re.compile(
     re.I)
 
 
+# Headings the user's writers have used for the spoken text: "## Voiceover",
+# "## Spoken script", "## Script (81 spoken words)".
+VO_HEAD = re.compile(r"(voiceover|spoken script|script\b(?!\s*notes))", re.I)
+
+
 def vo(text):
-    """The voiceover body. Two document shapes exist: the older one keeps it
-    under a '## Voiceover' heading (with a shot list after it); from folder 33
-    the user's SCRIPT.md is a '# Title' line and the voiceover paragraph, with
-    no other headings."""
+    """The voiceover body. Shapes seen: the older one keeps it under a
+    '## Voiceover' heading (a shot list after it); some from folder 33 use
+    '## Spoken script' or '## Script (N spoken words)'; most from folder 33 are
+    a '# Title' line and the voiceover paragraph, with no other headings."""
     lines, keep = text.splitlines(), []
     on = False
     for ln in lines:
         if ln.startswith("## "):
             if on:
                 break
-            on = ln[3:].strip().lower().startswith("voiceover")
+            on = bool(VO_HEAD.match(ln[3:].strip()))
             continue
         if on:
             keep.append(ln)
     if not on and not keep:
         if any(ln.startswith("## ") for ln in lines):
-            raise SystemExit("no '## Voiceover' section found")
+            raise SystemExit("no voiceover section found (## Voiceover / ## Spoken script / ## Script)")
         keep = [ln for ln in lines if not ln.startswith("# ")]
     body = " ".join(" ".join(keep).split())
     if not body:
