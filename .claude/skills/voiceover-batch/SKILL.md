@@ -289,6 +289,19 @@ spelled out, abbreviations expanded, case, punctuation, and name respellings
 declared in `"speech_map"`. `check_passes.py` compares the two word by word and
 fails on anything else, so speech prep can never carry an unreviewed edit.
 
+Two speech prep rules (Dec 16, after Alex sent back five voiceovers):
+
+- **Dates go to the voice as ordinal words**: "December twenty seventh", not
+  "December 27", which the engine may read as a plain number. A precaution:
+  words leave nothing to guess. `render_batch.py` refuses a date in digits.
+- **Look up how a name is said before you spell it out.** All-caps is not
+  always letters: the DJ collective HGMNY says "hegemony", and "H G M N Y"
+  went out wrong. Spell letter by letter only names the owners say that way
+  (ECHL, ODC). Respell food and foreign words an English voice gets wrong
+  (sables: "sah-blays", mille-feuille: "meel foy"), and declare every
+  respelling in `"speech_map"`. Read years one way throughout ("two thousand
+  five to two thousand fifteen").
+
 **Spell it out rather than hope**, for what legitimately remains. Spelling out
 removes the collision; a space does not. Deterministic fixes need no test:
 `Mt.` -> `Mount`, `N.` -> `North`, ALL-CAPS brand names -> title case.

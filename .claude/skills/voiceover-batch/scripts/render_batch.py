@@ -241,6 +241,23 @@ def main():
         sys.exit(f"refusing to render: {len(r6)} scripts carry hours/prices/addresses/"
                  f"parking. Move them to the caption, re-run both passes, re-record.")
 
+    # Dates go to the voice as ordinal words ("December twenty seventh"), never
+    # digits: a number can be read as a cardinal ("twenty-seven"), and words
+    # leave the engine nothing to guess. Precaution added Dec 16, not a
+    # failure heard by ear.
+    MONTHS = (r"(?:January|February|March|April|May|June|July|August|September|"
+              r"October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|"
+              r"Oct|Nov|Dec)\.?")
+    dd = {k: re.findall(rf"\b{MONTHS}\s+\d{{1,2}}(?:st|nd|rd|th)?\b|\b\d{{1,2}}"
+                        rf"(?:st|nd|rd|th)?\s+(?:of\s+)?{MONTHS}", t) for k, t in d.items()}
+    dd = {k: v for k, v in dd.items() if v}
+    if dd:
+        for k, v in dd.items():
+            print(f"DATE DIGITS {k}: {', '.join(v[:4])}")
+        sys.exit(f"refusing to render: {len(dd)} scripts give the voice a date in "
+                 f"digits, which it reads as a plain number. Write it as ordinal "
+                 f"words in spoken.txt (SKILL.md step 7) and re-run check_passes.py.")
+
     for k, t in d.items():
         if SIGN_TTS in t or SIGN_TEXT in t or "LETS GET YOU OUT THE HOUSE" in t:
             sys.exit(f"script {k} still contains the sign-off inline. Strip it - "
