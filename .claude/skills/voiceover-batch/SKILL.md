@@ -431,10 +431,16 @@ by 1am; the run starts at 1:30am Pacific.
   ledger under `approved_tail`) and pass it to `render_batch.py --tail`. If the
   sha256 check fails, do scripts and captions only, render nothing, and say so
   at the top of the report. Never pass `--allow-tail-render`.
-- **Ear-check gate (step 8):** an unconfirmed proper noun does not hold the
-  batch. Render it and list it under "needs an ear check" with the package
-  number. The presenter's name is only ever in the approved tail, so it is
-  never at risk here.
+- **Both stages, every package, no exceptions.** Hallmark then Humanizer on
+  the voiceover and the caption, a `passes.json` per package, and
+  `check_passes.py` run by you on every package (steps 3-4). `render_batch.py`
+  always gets `--passes-root`; never `--skip-pass-check`. The report gives one
+  line per package confirming both stages passed.
+- **Ear-check gate (step 8):** look up how each proper noun is said first
+  (step 7: HGMNY is "hegemony", not five letters). One you still cannot
+  confirm does not hold the batch. Render it and list it under "needs an ear
+  check" with the package number. The presenter's name is only ever in the
+  approved tail, so it is never at risk here.
 - **Nothing to do** (no NEW, no REVIEW): no renders, no uploads, no ledger
   rewrite. A two-line report is the correct output.
 - **Keep the main context small.** `SOURCES.md` files run to 10 KB each. Hand
