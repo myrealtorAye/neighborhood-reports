@@ -58,8 +58,13 @@ def main(path):
 
     print(f"{len(d)} scripts, {sum(len(v) for v in d.values())} chars, "
           f"est ${sum(len(v) for v in d.values())/1e6*4:.4f}")
-    print(f"sign-off present in {sum(1 for t in d.values() if SIG in t)}/{len(d)} "
-          f"(must be all of them)")
+    # Outro since 2026-12-16: the body ends on "Need a realtor in <place>?" and the
+    # name + "LETS GET YOU OUT THE HOUSE" come only from the approved tail audio.
+    end = re.compile(r"Need a realtor in [^?]+\?$")
+    bad = [k for k, t in d.items() if not end.search(t.strip()) or SIG in t
+           or re.search(r"Bradeis|Braydiss|nomad realtor", t)]
+    print(f"outro shape ok in {len(d) - len(bad)}/{len(d)} (must be all of them)"
+          + (f" - fix: {', '.join(map(str, bad))}" if bad else ""))
 
     for cat, found in hits.items():
         print(f"\n### {cat}")
