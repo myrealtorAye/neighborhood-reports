@@ -54,6 +54,16 @@ cost something real.
    manufactured urgency: no "lines out the door", no "selling out fast" unless
    a source says so. Urgency comes from a real stake.
 
+   **Every claim must be true on every day the post could go up**, from the
+   day after the run to the event itself. Packages post a day or more late.
+   "Final three days", "this weekend", "last chance", "opening day", "just
+   opened" and "down to its last" are claims about the posting date, not the
+   event. Test each one against the source's real schedule on the first and
+   the last day it could be posted. If it fails on either, write the real
+   date instead ("its last San Francisco shows are Tuesday, December twenty
+   second through Thursday, December twenty fourth"). Found Dec 17: 77 said
+   "down to its final three days" for a run that played December 10 to 24.
+
    **A past date is not a reason to drop a package.** Reclassify it. An opening
    gets MORE useful with age - the place is still there and most of the audience
    has not been. A run is good until the run ends. A one-day event that passed
@@ -251,6 +261,11 @@ caption needs that the voiceover does not:
 - **Speech hazards do not apply.** Nothing here is spoken, so ALL-CAPS, colons
   inside names and internal periods are all fine. `scan_hazards.py` is for
   scripts only - do not "fix" a caption to satisfy it.
+- **No spaced hyphens as connectors** (` - `), the same as the voiceover:
+  split into sentences or use a colon. Numeric ranges stay as the source wrote
+  them (`December 4-6`, `$25-$130`).
+- **No dates that have already passed** unless they are history the post is
+  about. "Also runs December 4-6" in a post going up on the 18th is noise.
 - **Platform shape.** Front-load the hook; the first line is what shows before
   "more". Keep the location in the first line, because that is what targets the
   audience.
@@ -301,6 +316,22 @@ Two speech prep rules (Dec 16, after Alex sent back five voiceovers):
   (sables: "sah-blays", mille-feuille: "meel foy"), and declare every
   respelling in `"speech_map"`. Read years one way throughout ("two thousand
   five to two thousand fifteen").
+- **Look up every proper noun and foreign word, every run, before render.**
+  Added Dec 17 after Alex sent back 56, 63, 64 and 71 (Lodi, Manteca, KOHO,
+  W Salon Suites) and the next night's run listed 20+ names for an ear check
+  instead of resolving them. For each one, find how its owners or locals say
+  it: the business's or venue's own site or video, the city or park service,
+  a pronunciation guide. Then:
+  - an English voice would read it right (Modesto, Oakland, Grace
+    Cathedral): leave it alone, no entry;
+  - a source says how it is said and an English voice would get it wrong
+    (Lodi is "LOH-dye", Manteca is "man-TEE-kuh"):
+    respell it and put the source in the `speech_map` entry as
+    `"source": "<url or where>"`;
+  - no source settles it: leave it as written and list it under "needs an
+    ear check" with the package number.
+  Never respell on a guess. A respelling with no source is the drift step 8
+  warns about.
 
 **Spell it out rather than hope**, for what legitimately remains. Spelling out
 removes the collision; a space does not. Deterministic fixes need no test:
@@ -316,7 +347,8 @@ So for any proper noun not already confirmed in `spoken-map.json`:
 
 1. Render one clip, all candidates in a numbered carrier ("One. Vallejo.").
 2. Send it to the user. Ask only for the numbers that are wrong.
-3. Respell only what was flagged. **Never pre-emptively respell.** Respelling is
+3. Respell only what was flagged, or what a pronunciation source settles
+   (step 7). **Never respell on a guess.** Respelling is
    the fix, not the test - a name that already renders correctly needs no entry,
    and an entry that is not needed is one more thing that can drift.
 4. Record a confirmation in `spoken-map.json` only on a **yes to one specific
@@ -334,6 +366,32 @@ So for any proper noun not already confirmed in `spoken-map.json`:
    render a batch on a guess.
 
 Do not ship a batch past an unanswered gate.
+
+### 8b. Independent check before render
+
+After both stages, the cross-batch pass and speech prep, and before any
+audio: hand 3 packages, picked at random (all of them if the batch has 3 or
+fewer), to a **fresh subagent that wrote none of them**. Give it the files,
+not your verdict: the original `SCRIPT.md` and `CAPTION.txt`, the new
+`SCRIPT-v2.md` and `CAPTION-v2.txt`, `spoken.txt`, `SOURCES.md`, and this
+skill's `references/`. It must cat `hallmark-copy.md`, `humanizer.md` and
+`voice.md` in full first. It checks, per package:
+
+- every fact in the voiceover and caption against `SOURCES.md` (or Alex's own
+  edit, which counts as a source);
+- every time claim against the posting window (hard rule 5);
+- hard rule 6, the outro wording, and that no protected line was smoothed;
+- that each edit listed in "What changed" is real and its stated reason is
+  true (a cut justified as "not in SOURCES.md" when it is in SOURCES.md is a
+  finding);
+- respellings against step 7: each one has a source.
+
+It returns pass or fail per package with the line and the reason. A fail is
+fixed, both stages run again on the changed text, `passes.json` is
+re-recorded, and the same subagent re-checks that package. Then audit 2 more
+at random from the rest, because one failure means the writer's habit may be
+elsewhere too. Put the verdicts in the report. Found Dec 17: a manual check of
+73, 77 and 78 passed two and caught 77's false urgency.
 
 ### 9. Render
 
@@ -436,10 +494,15 @@ by 1am; the run starts at 1:30am Pacific.
   `check_passes.py` run by you on every package (steps 3-4). `render_batch.py`
   always gets `--passes-root`; never `--skip-pass-check`. The report gives one
   line per package confirming both stages passed.
-- **Ear-check gate (step 8):** look up how each proper noun is said first
-  (step 7: HGMNY is "hegemony", not five letters). One you still cannot
-  confirm does not hold the batch. Render it and list it under "needs an ear
-  check" with the package number. The presenter's name is only ever in the
+- **Ear-check gate (step 8):** look up how every proper noun and foreign
+  word is said (step 7) and respell those a source settles. Listing names for
+  Alex's ear is the exception, for what no source settles, not the default.
+  One you still cannot confirm does not hold the batch. Render it and list it
+  under "needs an ear check" with the package number and what you searched.
+- **Posting-date check (hard rule 5):** every time claim must hold from the
+  day after the run to the event.
+- **Independent check (step 8b)** on 3 random packages before any render.
+  The report gives its verdict per package. The presenter's name is only ever in the
   approved tail, so it is never at risk here.
 - **Nothing to do** (no NEW, no REVIEW): no renders, no uploads, no ledger
   rewrite. A two-line report is the correct output.

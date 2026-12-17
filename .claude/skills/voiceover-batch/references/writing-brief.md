@@ -50,12 +50,14 @@ These break the voice engine. Measured, not theoretical.
 | `'Twas the Night Before Christmas` | `the Night Before Christmas` | leading apostrophe is unpredictable |
 | `23 years`, `1993`, `200 people`, `60-foot`, `360 photobooth` | `twenty three years`, `nineteen ninety three`, `two hundred people`, `sixty foot`, `three sixty photobooth` | see below |
 
-**Numbers: spell them out, except a calendar date.**
+**Numbers: spell them out. Calendar dates too, as ordinal words.**
 *(Broke in 7 of 16 - and 4 of 16 already spelled them out, so the batch was
 internally inconsistent.)*
 
-- `December 16` stays as digits. Dates read correctly and are the whole point
-  of an events post.
+- `December 16` goes to the voice as `December sixteenth`. Changed Dec 16:
+  a digit can be read as a plain number, and `render_batch.py` refuses a date
+  in digits. The date itself always stays in: it is the whole point of an
+  events post (section 4). In `CAPTION.txt` dates stay as digits.
 - Everything else spells out: years, counts, measurements, percentages.
 
 **Ordinary hyphenated adjectives are fine.** `cold-weather`, `self-service`,

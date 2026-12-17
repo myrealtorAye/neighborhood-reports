@@ -57,6 +57,11 @@ def main(path):
         body = t.replace(SIG, "")
         for m in re.findall(r'\b[A-Z]{2,}\b', body):
             hits["ALL-CAPS"][m].add(k)
+        # Mixed case with a capital run inside a word ("SacRT", "BayFC"): the
+        # engine may read the run as a word or as letters. Added Dec 17. One
+        # capital after a lowercase letter ("McHenry", "eXp") is not flagged.
+        for m in re.findall(r'\b[A-Za-z]*[a-z][A-Z]{2,}[A-Za-z]*\b', body):
+            hits["MIXED-CASE acronym - spell it out"][m].add(k)
         # Only KNOWN abbreviations. An earlier version matched any short
         # capitalised word before a period, which flagged every sentence that
         # happened to end in "Day." / "City." / "Hill." A scanner that cries
