@@ -10,6 +10,13 @@
       "why_a_respelling_is_needed": "The real spelling 'Bradeis' renders as 'brah-DAY-us'. '-eis' is a two-vowel sequence and English TTS splits it into 'day-us', the same way it does in 'Aeneas'. This is a predictable grapheme failure, not a one-off.",
       "never": "Never put 'Braydiss' in a script document, caption, or anything a person reads. It is API input only. The written name is always 'Bradeis'.",
       "outro_2026_12_16": "New outro 'Alex Braydiss, your nomad realtor. LETS GET YOU OUT THE HOUSE' rendered four times on 2026-12-16 (heygen-voice-1-turbo, Alex 1). He listened to all four and named take 4. That file is the approved tail (sha256 db62b024e4fb3286...). The respelling stays 'Braydiss'."
+    },
+    "Mount Tamalpais": {
+      "tts": "Mount Tam",
+      "sounds_like": "MOUNT TAM, the local name",
+      "verified": "2026-12-18",
+      "verified_how": "Alex's own instruction, 2026-12-18: 'Mount Tamalpais State Park should just be pronounced Mt Tam.' A naming choice, not an ear test of a respelling.",
+      "rule": "In every voiceover, say 'Mount Tam' for Mount Tamalpais or Mount Tamalpais State Park: declare it in speech_map ({\"written\": \"Mount Tamalpais State Park\" or \"Mount Tamalpais\", \"spoken\": \"Mount Tam\"}). Captions and documents keep the official written name."
     }
   },
   "blocking": {},
