@@ -9,7 +9,8 @@
       "verified_how": "Chosen by ear from eight candidates that differed in SYLLABLE COUNT, STRESS POSITION and VOWEL (Braydis, Braydiss, Braydice, Braddis, Brahdis, Brudice, Braydays, Bradeez), each rendered as its own file in the exact production sentence \"I'm Alex <name>. LETS GET YOU OUT THE HOUSE\". He named one: number 2.",
       "why_a_respelling_is_needed": "The real spelling 'Bradeis' renders as 'brah-DAY-us'. '-eis' is a two-vowel sequence and English TTS splits it into 'day-us', the same way it does in 'Aeneas'. This is a predictable grapheme failure, not a one-off.",
       "never": "Never put 'Braydiss' in a script document, caption, or anything a person reads. It is API input only. The written name is always 'Bradeis'.",
-      "outro_2026_12_16": "New outro 'Alex Braydiss, your nomad realtor. LETS GET YOU OUT THE HOUSE' rendered four times on 2026-12-16 (heygen-voice-1-turbo, Alex 1). He listened to all four and named take 4. That file is the approved tail (sha256 db62b024e4fb3286...). The respelling stays 'Braydiss'."
+      "outro_2026_12_16": "New outro 'Alex Braydiss, your nomad realtor. LETS GET YOU OUT THE HOUSE' rendered four times on 2026-12-16 (heygen-voice-1-turbo, Alex 1). He listened to all four and named take 4. That file is the approved tail (sha256 db62b024e4fb3286...). The respelling stays 'Braydiss'.",
+      "outro_2026_12_21": "Alex, 2026-12-21: 'Drop the nomad realtor part.' The approved 2026-12-16 take 4 was cut (ffmpeg, cuts in silence, 0.45 s pause kept) to 'Alex Braydiss. LETS GET YOU OUT THE HOUSE'; no new render. He listened and said 'Perfect'. That file is the approved tail (sha256 7041c4237e3ce68c...). The 2026-12-16 tail (db62b024...) is retired."
     },
     "Mount Tamalpais": {
       "tts": "Mount Tam",

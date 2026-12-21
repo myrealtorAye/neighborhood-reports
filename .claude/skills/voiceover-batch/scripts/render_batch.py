@@ -34,23 +34,26 @@ MODEL = "heygen-voice-1-turbo"                   # explicit, never inherited
 #               -eis is a two-vowel sequence and English TTS splits it into
 #               "day-us". "Braydiss" was chosen by ear on 2026-12-12 from eight
 #               candidates that differed in syllable count, stress and vowel.
-#               The outro changed on 2026-12-16 to the line below; he picked
-#               take 4 of four renders of it by ear. See references/spoken-map.json.
+#               The outro changed on 2026-12-16 ("your nomad realtor"; take 4 of
+#               four renders, picked by ear) and on 2026-12-21 to the line below:
+#               Alex dropped "your nomad realtor". See references/spoken-map.json.
 #   SIGN_TEXT - the real spelling, for humans: ID3 metadata, script documents,
 #               captions. NEVER send this to the engine.
 # Never put a respelling in a document or a real spelling in an API call.
-SIGN_TTS  = "Alex Braydiss, your nomad realtor. LETS GET YOU OUT THE HOUSE"
-SIGN_TEXT = "Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE"
+SIGN_TTS  = "Alex Braydiss. LETS GET YOU OUT THE HOUSE"
+SIGN_TEXT = "Alex Bradeis. LETS GET YOU OUT THE HOUSE"
 SIGN      = SIGN_TTS      # what gets rendered and hashed
 CPS   = 18.5      # MEASURED for Alex 1 on turbo. Estimation only - never verification.
 SIDE  = "durations.json"   # file -> API-reported duration, the truth for verification
 KEY   = os.environ.get("HEYGEN_API_KEY", "dummy")   # proxy injects in CCR
-# sha256 of the sign-off tail Alex approved by ear on 2026-12-16 (take 4 of the
-# "your nomad realtor" outro). The previous one (2026-12-12, "I'm Alex ...",
-# 5aec21c6...) is retired: it is still the audio in packages 1-32.
+# sha256 of the sign-off tail Alex approved by ear on 2026-12-21: the approved
+# 2026-12-16 take with "your nomad realtor" cut out (no new render; the name is
+# the same audio he picked). Retired: db62b024... (2026-12-16, "your nomad
+# realtor", still the audio in packages done before 2026-12-21) and 5aec21c6...
+# (2026-12-12, "I'm Alex ...", still the audio in packages 1-32).
 # The tail is the only audio that says his name, so it is never re-rendered on
 # its own: a new render of the same text can land the name differently.
-APPROVED_TAIL_SHA256 = "db62b024e4fb32864ed77840b8d91a9a8e988e5e5f09d5848e46956e6eacd6d9"
+APPROVED_TAIL_SHA256 = "7041c4237e3ce68c09e007854c85c6b585713cb8bf0b8bf4abf1beeb6d2eb64c"
 # The file itself lives in Drive, in the batch's parent folder, as
 # TAIL_DRIVE_NAME. Its ID is in the ledger there, never in this public repo.
 TAIL_DRIVE_NAME = "_APPROVED-SIGNOFF-TAIL-do-not-delete.wav"

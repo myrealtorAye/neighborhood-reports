@@ -27,12 +27,13 @@ import difflib, json, re, sys
 # The sign-off comes in several shapes in the user's originals: "I am Alex
 # Bradeis - LETS GET YOU OUT THE HOUSE", "I'm Alex Bradeis. LETS ...", the bare
 # tagline in packages that leave the name out, and (from 2026-12-16, folder 33
-# on) "Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE". All of
+# on) "Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE", and (from
+# 2026-12-21) "Alex Bradeis. LETS GET YOU OUT THE HOUSE". All of
 # them are the shared tail, not part of the body. "Need a realtor in <place>?"
 # varies per package, so it stays in the body.
 SIGNOFF = re.compile(
     r"\s*(?:I(?:'|\u2019)?m\s+Alex\s+Bradeis\W*|I\s+am\s+Alex\s+Bradeis\W*"
-    r"|Alex\s+Bradeis\W*your\s+nomad\s+realtor\W*)?"
+    r"|Alex\s+Bradeis\W*(?:your\s+nomad\s+realtor\W*)?)?"
     r"LETS\s+GET\s+YOU\s+OUT\s+THE\s+HOUSE\W*$",
     re.I)
 

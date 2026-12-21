@@ -413,8 +413,8 @@ call. In short:
 - **Not** `/v3/voices/speech`: it defaults to the orca engine, which the user
   has rejected.
 - The shared sign-off is **one approved file, concatenated onto every body**.
-  Since 2026-12-16 it says "Alex Bradeis, your nomad realtor. LETS GET YOU
-  OUT THE HOUSE" (`references/voice.md`). Each body ends on its own "Need a
+  Since 2026-12-21 it says "Alex Bradeis. LETS GET YOU OUT THE HOUSE"
+  (`references/voice.md`; "your nomad realtor" was dropped that day). Each body ends on its own "Need a
   realtor in <place>?" and never says the name. Never bake the tail into a body. Download it from the parent folder and pass it
   with `--tail`; the script refuses a tail whose sha256 is not the approved
   one, and refuses to render a new tail unless told `--allow-tail-render`,

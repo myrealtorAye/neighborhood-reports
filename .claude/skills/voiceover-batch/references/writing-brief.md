@@ -12,15 +12,15 @@ human reader to smooth over an odd spelling. Write for the ear.
 ## 1. The outro - the one structural rule
 
 Every voiceover ends with **exactly** these two sentences, as the last line
-(current since 2026-12-16, folder 33 on):
+(current since 2026-12-21; "your nomad realtor" was dropped that day):
 
 ```
-Need a realtor in <place>? Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE
+Need a realtor in <place>? Alex Bradeis. LETS GET YOU OUT THE HOUSE
 ```
 
 - `<place>` is the city or region the video is about ("Roseville", "the East
   Bay"). That question is read as part of the body.
-- `Alex Bradeis, your nomad realtor. LETS GET YOU OUT THE HOUSE` is one
+- `Alex Bradeis. LETS GET YOU OUT THE HOUSE` is one
   approved audio clip joined onto every video. Write it exactly like this.
 - The name appears **once**. Do not also put it in the body.
   *(Broke in 4 of 16 in folders 17-32: scripts opened "I am Alex Bradeis, and
@@ -195,8 +195,8 @@ Five searches, two minutes:
 4. `St.` / `Mt.` / any capitalised word followed by a period mid-sentence -> spell out
 5. Open every script's first sentence side by side -> no two should use the same arrival verb
 
-Then: does every script end on "Need a realtor in <place>? Alex Bradeis, your
-nomad realtor. LETS GET YOU OUT THE HOUSE", exactly once, with the name nowhere
+Then: does every script end on "Need a realtor in <place>? Alex Bradeis.
+LETS GET YOU OUT THE HOUSE", exactly once, with the name nowhere
 else in the body?
 
 ---
