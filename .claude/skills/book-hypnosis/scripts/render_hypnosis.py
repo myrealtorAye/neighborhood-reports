@@ -10,6 +10,8 @@
 - --bed brown generates brown noise (no rights needed) under the voice.
 - --total N runs the bed on to N minutes after the voice, fading out over the
   last 10 minutes (or the last tenth, if shorter).
+- --tempo 0.85 slows the speech (0.7 to 1.0), pitch unchanged. It is applied
+  to the finished blocks, so changing it costs nothing; pauses keep their length.
 - --sample: a short test clip. Skips the full-track structure check only, and
   caps the text at 1,500 characters. The editing stages still apply.
 - Refuses to spend without --approved (Alex says yes per script; see SKILL.md).
@@ -29,6 +31,7 @@ import check_passes as cp  # noqa: E402
 
 USD_PER_CHAR = 4 / 1e6
 BROWN_DB = -20
+HAS_RB = " rubberband " in subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout
 MAX_USD = 1.00            # a 60-minute script is ~$0.20; over this is a bug
 SECTIONS = ["Pre-talk", "Induction", "Deepener", "The work", "Future pacing", "Emergence", "Into sleep"]
 PAUSE = re.compile(r"\[pause\s+(\d+(?:\.\d+)?)s\]", re.I)
@@ -64,9 +67,11 @@ def main():
     bed = a[a.index("--bed") + 1] if "--bed" in a else None
     total = float(a[a.index("--total") + 1]) if "--total" in a else None
     sample = "--sample" in a
+    tempo = float(a[a.index("--tempo") + 1]) if "--tempo" in a else 1.0
+    if not 0.7 <= tempo <= 1.0: sys.exit("--tempo must be 0.7 to 1.0")
     if total and not bed: sys.exit("--total needs --bed")
     if not sample:
-        r = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), src])
+        r = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), src, "--tempo", str(tempo)])
         if r.returncode != 0: sys.exit("check_script.py failed: fix the script first. Nothing rendered.")
     pkg = os.path.dirname(os.path.abspath(src))
     errs = [e for e in cp.check(pkg) if not e.startswith("caption")]   # these tracks have no caption
@@ -80,7 +85,7 @@ def main():
     gaps = sum(v for k, v in steps if k == "gap")
     usd = chars * USD_PER_CHAR
     print(f"{sum(1 for k, _ in steps if k == 'say')} spoken blocks, {chars} chars, "
-          f"{gaps/60:.1f} min silence, ~{(chars/rb.CPS + gaps)/60:.1f} min total, est ${usd:.3f}")
+          f"{gaps/60:.1f} min silence, ~{(chars/rb.CPS/tempo + gaps)/60:.1f} min total, est ${usd:.3f}")
     if usd > MAX_USD: sys.exit(f"estimate ${usd:.2f} over the ${MAX_USD:.2f} cap: wrong file? Nothing rendered.")
     if sample and chars > 1500: sys.exit("--sample is capped at 1,500 characters.")
     if dry: return
@@ -98,6 +103,12 @@ def main():
             if not (os.path.exists(p) and rec and rec.get("text") == rb.th(v)):
                 print(f"  render {n}: {v[:50]}...")
                 rb.render(v, p, vid)
+            if tempo < 1:
+                slow = os.path.join(outdir, f"slow-{n:04d}.wav")
+                filt = f"rubberband=tempo={tempo}" if HAS_RB else f"atempo={tempo}"
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p, "-af", filt,
+                                "-ar", "44100", "-ac", "1", slow], check=True)
+                p = slow
         else:
             silence(v, p)
         files.append(p)

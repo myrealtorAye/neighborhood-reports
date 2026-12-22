@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lint a hypnosis script before it goes to Drive or to the voice engine.
 
-    check_script.py HYPNOSIS-SCRIPT.md [--book book.txt ...] [--minutes N]
+    check_script.py HYPNOSIS-SCRIPT.md [--book book.txt ...] [--minutes N] [--tempo 0.85]
 
 Checks (see ../references/hypnosis-craft.md and safety.md):
   - header block present (title, "Based on the ideas in", Length target, Ending)
@@ -48,6 +48,8 @@ def main():
     books = [a[i + 1] for i, x in enumerate(a) if x == "--book"]
     text = open(path, encoding="utf-8").read()
     fails, warns = [], []
+    global CPS
+    if "--tempo" in a: CPS *= float(a[a.index("--tempo") + 1])
 
     # header
     m_len = re.search(r"Length target:\s*(\d+)\s*min", text)
