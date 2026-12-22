@@ -10,7 +10,7 @@
 - --bed brown generates brown noise (no rights needed) under the voice.
 - --total N runs the bed on to N minutes after the voice, fading out over the
   last 10 minutes (or the last tenth, if shorter).
-- --tag slowly|softly|calm|whispers puts HeyGen's delivery tag in front of
+- --tag slowly|softly|calm puts HeyGen's delivery tag in front of
   every block, so the voice performs it that way. A tag lasts about 233
   characters, so tagged blocks may be no longer than that.
 - --tempo changes the speech speed (0.7 to 1.15), pitch unchanged. Below 1
@@ -35,7 +35,8 @@ import check_passes as cp  # noqa: E402
 
 USD_PER_CHAR = 4 / 1e6
 BROWN_DB = -20
-TAGS = ("slowly", "softly", "calm", "whispers")
+# measured on Alex 1, 2026-12-22: share of his untagged pace
+TAGS = {"slowly": 0.70, "softly": 0.88, "calm": 0.92}
 HAS_RB = " rubberband " in subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout
 MAX_USD = 1.00            # a 60-minute script is ~$0.20; over this is a bug
 SECTIONS = ["Pre-talk", "Induction", "Deepener", "The work", "Future pacing", "Emergence", "Into sleep"]
@@ -74,11 +75,12 @@ def main():
     sample = "--sample" in a
     tempo = float(a[a.index("--tempo") + 1]) if "--tempo" in a else 1.0
     tag = a[a.index("--tag") + 1] if "--tag" in a else None
-    if tag and tag not in TAGS: sys.exit(f"--tag must be one of {TAGS}")
+    if tag and tag not in TAGS: sys.exit(f"--tag must be one of {list(TAGS)}")
     if not 0.7 <= tempo <= 1.15: sys.exit("--tempo must be 0.7 to 1.15")
+    pace = tempo * TAGS.get(tag, 1.0)
     if total and not bed: sys.exit("--total needs --bed")
     if not sample:
-        r = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), src, "--tempo", str(tempo)])
+        r = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), src, "--tempo", str(pace)])
         if r.returncode != 0: sys.exit("check_script.py failed: fix the script first. Nothing rendered.")
     pkg = os.path.dirname(os.path.abspath(src))
     errs = [e for e in cp.check(pkg) if not e.startswith("caption")]   # these tracks have no caption
@@ -96,7 +98,7 @@ def main():
     gaps = sum(v for k, v in steps if k == "gap")
     usd = chars * USD_PER_CHAR
     print(f"{sum(1 for k, _ in steps if k == 'say')} spoken blocks, {chars} chars, "
-          f"{gaps/60:.1f} min silence, ~{(chars/rb.CPS/tempo + gaps)/60:.1f} min total, est ${usd:.3f}")
+          f"{gaps/60:.1f} min silence, ~{(chars/rb.CPS/pace + gaps)/60:.1f} min total, est ${usd:.3f}")
     if usd > MAX_USD: sys.exit(f"estimate ${usd:.2f} over the ${MAX_USD:.2f} cap: wrong file? Nothing rendered.")
     if sample and chars > 1500: sys.exit("--sample is capped at 1,500 characters.")
     if dry: return

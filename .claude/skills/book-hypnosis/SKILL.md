@@ -207,6 +207,10 @@ python3 scripts/render_hypnosis.py HYPNOSIS-SCRIPT.md <outdir> --approved
   `--total 90` carries it on after the voice and fades it out over the last
   10 minutes. Alex's 90-minute format (Dec 22): about 30 minutes of voice,
   then the bed alone. Never more talking to fill the time.
+- **Alex's approved sleep voice (Dec 22, by ear):**
+  `--tag slowly --tempo 1.12 --bed brown --total 90`. Use it on every sleep
+  track unless he says otherwise. It runs at about 79% of his normal pace;
+  check length with `check_script.py --tempo 0.784`.
 - `--tag slowly` (or `softly`) makes HeyGen perform the lines that way. Use
   this for a slower voice, never `--tempo`: Alex heard the stretched version
   as robotic (Dec 22). HeyGen's own `speed` setting is ignored on Alex 1.

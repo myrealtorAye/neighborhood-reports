@@ -132,14 +132,20 @@ imagery (pp. 253-256).
   that job. HW treats tone as half the effect (pp. 39-41), so a sample must be
   heard before a full render.
 - minutes = (spoken characters / 18.5 + pause seconds) / 60.
-- For 30 minutes: about 13,000 to 15,000 spoken characters plus 16 to 18
-  minutes of pause.
+- In the approved sleep voice he runs at about 14.5 characters a second
+  (`check_script.py --tempo 0.784`). For 30 minutes: about 8,000 to 9,500
+  spoken characters plus 18 to 20 minutes of pause.
 - Typical pauses: 2 to 4 seconds in the induction, 4 to 6 in the deepener,
   5 to 10 after a key suggestion, 10 to 30 in Into sleep.
 - Slow down gradually. No sudden jump from talk to long silence.
 
 ## For the ear
 
+- Check how each line sounds, not how it reads: "a no" is heard as "a know",
+  and "it" needs an obvious owner.
+- Never have the listener breathe out while going under water. The leaf
+  sinks; the listener stays on dry ground.
+- Never assert a memory ("you've done this before"). Use "if you've ever".
 - Digits spelled out, no abbreviations, no ellipses (the voice ignores them).
 - Respell only names the voice gets wrong, with a source.
 - No hard, loud or comic words after the deepener.
