@@ -10,6 +10,8 @@
 - --bed brown generates brown noise (no rights needed) under the voice.
 - --total N runs the bed on to N minutes after the voice, fading out over the
   last 10 minutes (or the last tenth, if shorter).
+- --steady keeps the bed at one level from start to end, no fades, so playlist
+  tracks join up. Not with --total.
 - --tag slowly|softly|calm puts HeyGen's delivery tag in front of
   every block, so the voice performs it that way. A tag lasts about 233
   characters, so tagged blocks may be no longer than that.
@@ -73,12 +75,14 @@ def main():
     bed = a[a.index("--bed") + 1] if "--bed" in a else None
     total = float(a[a.index("--total") + 1]) if "--total" in a else None
     sample = "--sample" in a
+    steady = "--steady" in a
     tempo = float(a[a.index("--tempo") + 1]) if "--tempo" in a else 1.0
     tag = a[a.index("--tag") + 1] if "--tag" in a else None
     if tag and tag not in TAGS: sys.exit(f"--tag must be one of {list(TAGS)}")
     if not 0.7 <= tempo <= 1.15: sys.exit("--tempo must be 0.7 to 1.15")
     pace = tempo * TAGS.get(tag, 1.0)
     if total and not bed: sys.exit("--total needs --bed")
+    if steady and (total or not bed): sys.exit("--steady needs --bed and no --total")
     if not sample:
         r = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), src, "--tempo", str(pace)])
         if r.returncode != 0: sys.exit("check_script.py failed: fix the script first. Nothing rendered.")
@@ -141,8 +145,8 @@ def main():
         src_in = (["-f", "lavfi", "-t", f"{length}", "-i", "anoisesrc=color=brown:r=44100:a=0.5"]
                   if bed == "brown" else ["-stream_loop", "-1", "-t", f"{length}", "-i", bed])
         gain = BROWN_DB if bed == "brown" else -24
-        filt = (f"[1]aformat=sample_rates=44100:channel_layouts=mono,volume={gain}dB,"
-                f"afade=t=in:d=8,afade=t=out:st={length - fade}:d={fade}[b];"
+        fades = "" if steady else f",afade=t=in:d=8,afade=t=out:st={length - fade}:d={fade}"
+        filt = (f"[1]aformat=sample_rates=44100:channel_layouts=mono,volume={gain}dB{fades}[b];"
                 f"[0]apad=whole_dur={length}[v];[v][b]amix=inputs=2:duration=longest:normalize=0,"
                 f"alimiter=limit=0.95[a]")
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", voice] + src_in + [

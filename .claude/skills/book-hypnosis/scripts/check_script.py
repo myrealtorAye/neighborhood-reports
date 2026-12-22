@@ -14,6 +14,7 @@ Checks (see ../references/hypnosis-craft.md and safety.md):
   - pause markers well-formed, 1-30 s
   - estimated length within +/-15% of the target
   - with --book: no run of 8+ consecutive words shared with the book
+Header "Kind: settle" or "Kind: lesson" marks a playlist track (SKILL.md step 4).
 Exit 0 only when nothing FAILs.
 """
 import re, sys
@@ -23,6 +24,8 @@ PAUSE = re.compile(r"\[pause\s+(\d+(?:\.\d+)?)s\]", re.I)
 ANYBRACKET = re.compile(r"\[[^\]]*\]")
 WAKE = ["Pre-talk", "Induction", "Deepener", "The work", "Future pacing", "Emergence"]
 SLEEP = WAKE[:-1] + ["Into sleep"]
+# playlist format: one "settle" track played once, then "lesson" tracks in any order
+KINDS = {"settle": SLEEP[:3], "lesson": SLEEP[3:]}
 BANNED = [
     r"\bcure[sd]?\b", r"\bheal(s|ed|ing)?\b", r"\btreat(s|ment|ed|ing)?\b", r"\bdiagnos",
     r"\btherapy\b", r"\bmedication\b", r"\bprescription\b",
@@ -63,7 +66,9 @@ def main():
 
     # sections
     heads = re.findall(r"^## (.+?)\s*$", text, re.M)
-    want = SLEEP if ending == "sleep" else WAKE
+    m_kind = re.search(r"Kind:\s*(settle|lesson)\b", text)
+    kind = m_kind.group(1) if m_kind else None
+    want = KINDS[kind] if kind else SLEEP if ending == "sleep" else WAKE
     got = [h for h in heads if h in WAKE + ["Into sleep"]]
     if got != want:
         fails.append(f"sections {got} != required {want}")
@@ -75,19 +80,21 @@ def main():
 
     # safety lines
     pre = sec.get("Pre-talk", "").lower()
-    if "driving" not in pre: fails.append("Pre-talk lacks the not-while-driving line")
-    if "any time" not in pre and "anytime" not in pre: fails.append("Pre-talk lacks the in-control / stop any time line")
+    lesson = kind == "lesson"     # its spoken safety lines are on the settle track
+    if lesson and "Do not listen while driving" not in text: fails.append("lesson lacks the written disclaimer")
+    if not lesson and "driving" not in pre: fails.append("Pre-talk lacks the not-while-driving line")
+    if not lesson and "any time" not in pre and "anytime" not in pre: fails.append("Pre-talk lacks the in-control / stop any time line")
     if ending == "wake":
         em = sec.get("Emergence", "").lower()
         if "wide awake" not in em and "fully awake" not in em: fails.append("Emergence lacks 'wide awake' / 'fully awake'")
         if not re.search(r"\bfive\b", em): warns.append("Emergence has no count up to five")
     else:
-        if "fully alert" not in pre:
+        if not lesson and "fully alert" not in pre:
             fails.append("Pre-talk lacks the 'wake fully alert if anything needs you' line")
         for h in ("The work", "Future pacing", "Into sleep"):
             for m in ROUSE.finditer(sec.get(h, "")):
                 fails.append(f"rousing phrase in {h} of a sleep track: {m.group(0)!r}")
-    if not re.search(r"switch (it|this) off|turn (it|this) off|stop listening", pre):
+    if not lesson and not re.search(r"switch (it|this) off|turn (it|this) off|stop listening", pre):
         fails.append("Pre-talk lacks the way out (switch it off if it upsets you)")
 
     # banned claims
@@ -121,7 +128,7 @@ def main():
         fails.append(f"{line}, target {target:.0f} min (+/-15%)")
 
     # sleep tracks: suggestions must land while the listener is still awake
-    if ending == "sleep" and got == want and est:
+    if ending == "sleep" and got == want and est and kind != "settle":
         def mins(t):
             sp = re.sub(r"\s+", " ", ANYBRACKET.sub("", t)).strip()
             return (len(sp) / CPS + sum(float(x) for x in PAUSE.findall(t))) / 60
@@ -130,8 +137,8 @@ def main():
             marks[h] = (at, at + mins(sec[h])); at = marks[h][1]
         print("sections: " + ", ".join(f"{h} {s:.1f}-{e:.1f}" for h, (s, e) in marks.items()))
         s, e = marks["The work"]
-        if s > est * 8 / 30: fails.append(f"The work starts at {s:.1f} min: too late, must be by {est*8/30:.1f}")
-        if e > est * 20 / 30: fails.append(f"The work ends at {e:.1f} min: too late, must be by {est*20/30:.1f}")
+        if not kind and s > est * 8 / 30: fails.append(f"The work starts at {s:.1f} min: too late, must be by {est*8/30:.1f}")
+        if not kind and e > est * 20 / 30: fails.append(f"The work ends at {e:.1f} min: too late, must be by {est*20/30:.1f}")
         ps = [float(x) for x in PAUSE.findall(sec["Into sleep"])]
         k = len(ps) // 3
         if k and sum(ps[-k:]) <= sum(ps[:k]): fails.append("Into sleep: pauses do not lengthen toward the end")

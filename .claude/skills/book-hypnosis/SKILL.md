@@ -136,6 +136,17 @@ Length target: <N> min | Ending: wake | sleep
 Ideas used: <IDEAS.md numbers>
 ```
 
+**Playlist format (Alex, Dec 22: "you just make each one and I do a playlist
+that repeats"). Use it for a whole book.** It replaces the long bed-only tail,
+which he turned down ("I dont want 60 minutes of dead space").
+- One `Kind: settle` track (Pre-talk, Induction, Deepener), about 7 minutes,
+  played once.
+- One `Kind: lesson` track per idea (The work, Future pacing, Into sleep),
+  about 15 minutes, each complete on its own so they play in any order.
+- Each lesson carries a belief, a trait and one small practice for the next
+  day. Lines start as "you" and end as "I", so the thought becomes his.
+- Render each with `--bed brown --steady`.
+
 ### 5. The two editing stages, adapted
 Run both stages the way voiceover-batch steps 3 and 4 run them, in this order.
 - First command: cat
