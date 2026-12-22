@@ -203,6 +203,13 @@ python3 scripts/render_hypnosis.py HYPNOSIS-SCRIPT.md <outdir> --approved
 - No outro tail or "LETS GET YOU OUT THE HOUSE" sign-off on a hypnosis track.
   It would break the state.
 - Upload the MP3 to the book's folder.
+- `--bed brown` adds generated brown noise about 20 dB under the voice.
+  `--total 90` carries it on after the voice and fades it out over the last
+  10 minutes. Alex's 90-minute format (Dec 22): about 30 minutes of voice,
+  then the bed alone. Never more talking to fill the time.
+- `--sample` renders a clip of up to 1,500 characters without the full-track
+  structure check. The editing stages still apply.
+- The renderer refuses if passes.json does not match the script's final text.
 - Optional soft music bed: only if Alex supplies a track he has rights to
   (`--bed <file>`, mixed at -24 dB under the voice). Never pull music from the
   web.

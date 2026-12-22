@@ -2,9 +2,16 @@
 """Render a checked hypnosis script to MP3 with real timed silences.
 
     render_hypnosis.py HYPNOSIS-SCRIPT.md OUTDIR --dry-run
-    render_hypnosis.py HYPNOSIS-SCRIPT.md OUTDIR --approved [--bed music.mp3]
+    render_hypnosis.py HYPNOSIS-SCRIPT.md OUTDIR --approved
+        [--bed brown | --bed music.mp3] [--total 90] [--sample]
 
-- Refuses unless check_script.py passes on the same file.
+- Refuses unless check_script.py passes on the same file, and unless
+  passes.json beside the script records both editing stages on its final text.
+- --bed brown generates brown noise (no rights needed) under the voice.
+- --total N runs the bed on to N minutes after the voice, fading out over the
+  last 10 minutes (or the last tenth, if shorter).
+- --sample: a short test clip. Skips the full-track structure check only, and
+  caps the text at 1,500 characters. The editing stages still apply.
 - Refuses to spend without --approved (Alex says yes per script; see SKILL.md).
 - Splits the spoken sections on [pause Ns]; each block is one TTS call through
   voiceover-batch's render() (same voice, model, retry and duration checks);
@@ -18,8 +25,10 @@ import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "voiceover-batch", "scripts"))
 import render_batch as rb  # noqa: E402
+import check_passes as cp  # noqa: E402
 
 USD_PER_CHAR = 4 / 1e6
+BROWN_DB = -20
 MAX_USD = 1.00            # a 60-minute script is ~$0.20; over this is a bug
 SECTIONS = ["Pre-talk", "Induction", "Deepener", "The work", "Future pacing", "Emergence", "Into sleep"]
 PAUSE = re.compile(r"\[pause\s+(\d+(?:\.\d+)?)s\]", re.I)
@@ -44,7 +53,7 @@ def plan(text):
 
 def silence(sec, path):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
-                    "anullsrc=r=24000:cl=mono", "-t", f"{sec}", path], check=True)
+                    "anullsrc=r=44100:cl=mono", "-t", f"{sec}", "-c:a", "pcm_s16le", path], check=True)
 
 
 def main():
@@ -53,8 +62,18 @@ def main():
     src, outdir = a[0], a[1]
     dry, approved = "--dry-run" in a, "--approved" in a
     bed = a[a.index("--bed") + 1] if "--bed" in a else None
-    r = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), src])
-    if r.returncode != 0: sys.exit("check_script.py failed: fix the script first. Nothing rendered.")
+    total = float(a[a.index("--total") + 1]) if "--total" in a else None
+    sample = "--sample" in a
+    if total and not bed: sys.exit("--total needs --bed")
+    if not sample:
+        r = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), src])
+        if r.returncode != 0: sys.exit("check_script.py failed: fix the script first. Nothing rendered.")
+    pkg = os.path.dirname(os.path.abspath(src))
+    errs = [e for e in cp.check(pkg) if not e.startswith("caption")]   # these tracks have no caption
+    pj = os.path.join(pkg, "passes.json")
+    if os.path.exists(pj) and json.load(open(pj)).get("vo_file") != os.path.basename(src):
+        errs.append("passes.json is for a different script")
+    if errs: sys.exit("editing stages not complete, nothing rendered:\n  - " + "\n  - ".join(errs))
     text = open(src, encoding="utf-8").read()
     steps = plan(text)
     chars = sum(len(v) for k, v in steps if k == "say")
@@ -63,6 +82,7 @@ def main():
     print(f"{sum(1 for k, _ in steps if k == 'say')} spoken blocks, {chars} chars, "
           f"{gaps/60:.1f} min silence, ~{(chars/rb.CPS + gaps)/60:.1f} min total, est ${usd:.3f}")
     if usd > MAX_USD: sys.exit(f"estimate ${usd:.2f} over the ${MAX_USD:.2f} cap: wrong file? Nothing rendered.")
+    if sample and chars > 1500: sys.exit("--sample is capped at 1,500 characters.")
     if dry: return
     if not approved: sys.exit("not rendering without --approved (Alex's yes for this script).")
     os.makedirs(outdir, exist_ok=True)
@@ -72,7 +92,7 @@ def main():
     side = rb._side(outdir)
     files = []
     for n, (k, v) in enumerate(steps):
-        p = os.path.join(outdir, f"{n:04d}.{'mp3' if k == 'say' else 'wav'}")
+        p = os.path.join(outdir, f"{n:04d}.wav")
         if k == "say":
             rec = side.get(os.path.basename(p))
             if not (os.path.exists(p) and rec and rec.get("text") == rb.th(v)):
@@ -87,11 +107,22 @@ def main():
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60]
     voice = os.path.join(outdir, "voice.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst,
-                    "-ar", "24000", "-ac", "1", voice], check=True)
+                    "-ar", "44100", "-ac", "1", voice], check=True)
     out = os.path.join(outdir, f"HYPNOSIS-{slug}.mp3")
     if bed:
-        filt = "[1]volume=-24dB,aloop=loop=-1:size=2e9[b];[0][b]amix=inputs=2:duration=first:dropout_transition=0[a]"
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", voice, "-i", bed, "-filter_complex", filt, "-map", "[a]"]
+        vlen = rb.dur(voice)
+        length = max(vlen, (total or 0) * 60)
+        fade = min(600, length / 10)
+        # brown noise is generated at a level that sits about 20 dB under Alex 1
+        src_in = (["-f", "lavfi", "-t", f"{length}", "-i", "anoisesrc=color=brown:r=44100:a=0.5"]
+                  if bed == "brown" else ["-stream_loop", "-1", "-t", f"{length}", "-i", bed])
+        gain = BROWN_DB if bed == "brown" else -24
+        filt = (f"[1]aformat=sample_rates=44100:channel_layouts=mono,volume={gain}dB,"
+                f"afade=t=in:d=8,afade=t=out:st={length - fade}:d={fade}[b];"
+                f"[0]apad=whole_dur={length}[v];[v][b]amix=inputs=2:duration=longest:normalize=0,"
+                f"alimiter=limit=0.95[a]")
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", voice] + src_in + [
+               "-filter_complex", filt, "-map", "[a]", "-t", f"{length}"]
     else:
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", voice]
     subprocess.run(cmd + ["-codec:a", "libmp3lame", "-b:a", "128k", "-metadata", f"title={title}", out], check=True)
