@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Lint a hypnosis script before it goes to Drive or to the voice engine.
 
-    check_script.py HYPNOSIS-SCRIPT.md [--book book.txt] [--minutes N]
+    check_script.py HYPNOSIS-SCRIPT.md [--book book.txt ...] [--minutes N]
 
 Checks (see ../references/hypnosis-craft.md and safety.md):
   - header block present (title, "Based on the ideas in", Length target, Ending)
   - required sections, in order, for the ending type
   - safety lines (driving, any time, wide/fully awake or fully alert)
   - banned claims (medical, regression, control, money promises)
-  - negative phrasing inside "The work" (warning only, max 3 allowed)
+  - negative or hedging phrasing inside "The work" (warnings only)
+  - sleep tracks: The work starts by 8/30 and ends by 20/30 of the running
+    time, nothing rousing after the deepener, pauses lengthen into sleep
   - pause markers well-formed, 1-30 s
   - estimated length within +/-15% of the target
   - with --book: no run of 8+ consecutive words shared with the book
@@ -28,7 +30,10 @@ BANNED = [
     r"\bobey\b", r"\bsurrender (your )?control\b", r"\bwhatever (i|you are told)\b", r"\bsubliminal\b",
     r"\byou will (lose|earn|make) \$?\d", r"\bguarantee", r"\bpounds\b",
 ]
-NEG = re.compile(r"\b(don'?t|won'?t|never|stop|no longer|can'?t)\b", re.I)
+# "you don't need/have to" releases effort and is good technique: not flagged.
+NEG = re.compile(r"\b(don'?t(?! (?:need|have) to)|won'?t|never|stop|no longer|can'?t)\b", re.I)
+HEDGE = re.compile(r"\b(perhaps|maybe|might)\b", re.I)
+ROUSE = re.compile(r"\b(wide awake|fully awake|open your eyes|eyes open|wake up|drift back up|energi[sz]ed|alarm|subscribe|website)\b", re.I)
 
 
 def words(t):
@@ -40,7 +45,7 @@ def main():
     if not a:
         sys.exit(__doc__)
     path = a[0]
-    book = a[a.index("--book") + 1] if "--book" in a else None
+    books = [a[i + 1] for i, x in enumerate(a) if x == "--book"]
     text = open(path, encoding="utf-8").read()
     fails, warns = [], []
 
@@ -75,8 +80,13 @@ def main():
         if "wide awake" not in em and "fully awake" not in em: fails.append("Emergence lacks 'wide awake' / 'fully awake'")
         if not re.search(r"\bfive\b", em): warns.append("Emergence has no count up to five")
     else:
-        if "fully alert" not in sec.get("Into sleep", "").lower():
-            fails.append("Into sleep lacks the 'wake fully alert if anything needs your attention' line")
+        if "fully alert" not in pre:
+            fails.append("Pre-talk lacks the 'wake fully alert if anything needs you' line")
+        for h in ("The work", "Future pacing", "Into sleep"):
+            for m in ROUSE.finditer(sec.get(h, "")):
+                fails.append(f"rousing phrase in {h} of a sleep track: {m.group(0)!r}")
+    if not re.search(r"switch (it|this) off|turn (it|this) off|stop listening", pre):
+        fails.append("Pre-talk lacks the way out (switch it off if it upsets you)")
 
     # banned claims
     low = body.lower()
@@ -87,8 +97,9 @@ def main():
 
     # negative phrasing in the work
     negs = [m.group(0) for m in NEG.finditer(sec.get("The work", ""))]
-    if len(negs) > 3: fails.append(f"The work has {len(negs)} negative phrasings {negs[:8]}: reframe positively")
-    elif negs: warns.append(f"The work has negative phrasing {negs}: reframe if you can")
+    if negs: warns.append(f"The work has negative phrasing {negs}: reframe if you can")
+    hedges = [m.group(0) for m in HEDGE.finditer(sec.get("The work", ""))]
+    if hedges: warns.append(f"The work hedges {hedges}: use is/will on the key suggestions")
 
     # pauses and stray brackets
     for b in ANYBRACKET.findall(body):
@@ -107,8 +118,24 @@ def main():
     if target and abs(est - target) > target * 0.15:
         fails.append(f"{line}, target {target:.0f} min (+/-15%)")
 
-    # verbatim overlap with the book
-    if book:
+    # sleep tracks: suggestions must land while the listener is still awake
+    if ending == "sleep" and got == want and est:
+        def mins(t):
+            sp = re.sub(r"\s+", " ", ANYBRACKET.sub("", t)).strip()
+            return (len(sp) / CPS + sum(float(x) for x in PAUSE.findall(t))) / 60
+        at, marks = 0.0, {}
+        for h in want:
+            marks[h] = (at, at + mins(sec[h])); at = marks[h][1]
+        print("sections: " + ", ".join(f"{h} {s:.1f}-{e:.1f}" for h, (s, e) in marks.items()))
+        s, e = marks["The work"]
+        if s > est * 8 / 30: fails.append(f"The work starts at {s:.1f} min: too late, must be by {est*8/30:.1f}")
+        if e > est * 20 / 30: fails.append(f"The work ends at {e:.1f} min: too late, must be by {est*20/30:.1f}")
+        ps = [float(x) for x in PAUSE.findall(sec["Into sleep"])]
+        k = len(ps) // 3
+        if k and sum(ps[-k:]) <= sum(ps[:k]): fails.append("Into sleep: pauses do not lengthen toward the end")
+
+    # verbatim overlap with the source book and any craft books
+    for book in books:
         bw = words(open(book, encoding="utf-8", errors="ignore").read())
         grams = {tuple(bw[i:i + 8]) for i in range(len(bw) - 7)}
         sw = words(spoken)
@@ -121,7 +148,7 @@ def main():
             else:
                 i += 1
         for h in hits:
-            fails.append(f"copied from the book ({len(h.split())} words): \"{h}\"")
+            fails.append(f"copied from {book.split('/')[-1]} ({len(h.split())} words): \"{h}\"")
 
     print(line)
     for w in warns: print("WARN ", w)

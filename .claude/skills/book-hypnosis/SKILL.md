@@ -53,8 +53,9 @@ skill.** This repo is Alex's public website.
    - an opening line telling the listener not to play this while driving or
      operating anything;
    - a full emergence (count up, eyes open, alert) on every wake-up track;
-   - sleep tracks end by drifting into natural sleep, with a line that they
-     will wake normally and fully alert if anything needs their attention;
+   - sleep tracks end by drifting into natural sleep. The line saying they
+     will wake normally and fully alert if anything needs them goes in the
+     Pre-talk, while they are awake to hear it;
    - no medical, psychiatric, trauma, addiction-cure or weight-loss-promise
      claims, and no regression to past events;
    - no suggestion that works against the listener's own judgment, safety or
@@ -101,7 +102,8 @@ keep their notes, not the text. Write:
 - **The one change** the book is about, in one sentence ("from reacting to
   money fear to deciding from a plan").
 - **5 to 9 core ideas**, each one line in plain words, with a chapter or page
-  reference.
+  reference. One track uses ONE of them (hypnosis-craft.md, The work). List
+  the rest as possible later tracks in a series.
 - **The book's images and metaphors** that could carry a suggestion (the
   author's own picture, described in your words, with its reference).
 - **What the listener does differently afterward**: concrete and observable.
@@ -114,9 +116,16 @@ the language patterns, the pacing and the length targets.
 
 Defaults when `BRIEF.md` is missing (say in the report that you used them):
 - self-hypnosis, second person ("you");
-- 18 to 22 minutes of audio;
-- a wake-up ending;
-- the listener is an adult who chose this track.
+- 30 minutes of audio (Alex, Dec 22: "30 minutes videos to go to sleep to.
+  Not to wake up after.");
+- a SLEEP ending: `Ending: sleep`, `## Into sleep`, no count-up, no "wide
+  awake", nothing that rouses the listener. Use a wake ending only if
+  `BRIEF.md` asks for one;
+- the listener is an adult who chose this track, in bed, likely to be asleep
+  before the end. Put the ideas that matter most early in The work, and let
+  the talking thin out and the pauses lengthen toward the end;
+- this skill delivers the audio. The picture for a video is made elsewhere
+  (hard rule 5).
 
 Header block at the top of the file:
 
@@ -151,6 +160,8 @@ Run both stages the way voiceover-batch steps 3 and 4 run them, in this order.
 
 ### 6. Check
 - `python3 scripts/check_script.py HYPNOSIS-SCRIPT.md --book <book.txt>`
+  (repeat `--book` for each hypnosis craft book on hand, so their scripts
+  are not copied either)
   covers:
   - the structure is complete;
   - the safety lines are present;
@@ -187,8 +198,8 @@ python3 scripts/render_hypnosis.py HYPNOSIS-SCRIPT.md <outdir> --approved
   needs the quiet.
 - HeyGen key: the proxy injects it. The header is `X-Api-Key: dummy`. Never
   ask for, print or store it.
-- The cost is about $4 per million characters. A 20-minute script is about
-  15,000 characters, about $0.06. `--dry-run` prints the real number.
+- The cost is about $4 per million characters. A 30-minute sleep script is
+  about 15,000 characters plus long pauses, about $0.06. `--dry-run` prints the real number.
 - No outro tail or "LETS GET YOU OUT THE HOUSE" sign-off on a hypnosis track.
   It would break the state.
 - Upload the MP3 to the book's folder.

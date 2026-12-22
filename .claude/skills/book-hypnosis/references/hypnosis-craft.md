@@ -1,128 +1,145 @@
 # Hypnosis craft: how the script is built
 
-Read this in full before writing a script. The structure is the standard one
-taught in clinical and self-hypnosis training. Further reading:
-- D. Corydon Hammond (ed.), *Handbook of Hypnotic Suggestions and Metaphors*
-  (ASCH / W. W. Norton, 1990);
-- Milton H. Erickson and Ernest L. Rossi, *Hypnotic Realities* (Irvington,
-  1976), for permissive and indirect language;
-- Dave Elman, *Hypnotherapy* (Westwood, 1964), for rapid inductions;
-- Michael Yapko, *Trancework* (5th ed., Routledge, 2019), the standard modern
-  textbook.
+Read this in full before writing a script. Rebuilt 2026-12-22 from three
+books Alex supplied. Page numbers are printed pages.
 
-## Section markers
+- **HW**: Havens & Walters, *Hypnotherapy Scripts* (Brunner/Mazel, 1989).
+  Read whole.
+- **Y**: Yapko, *Trancework*, 4th ed. (Routledge, 2012). Technique, delivery
+  and safety chapters read.
+- **H**: Hammond (ed.), *Handbook of Hypnotic Suggestions and Metaphors*
+  (Norton, 1990). Suggestion-writing, confidence, performance, sleep and
+  future-rehearsal sections read.
 
-`check_script.py` requires these H2 headings, in this order:
+All three were written for clinicians working live with one person. None
+gives a design for a one-way recording that ends in sleep. Lines marked
+**[ours]** are our design choice, not something a book says. Learn the
+methods; never reuse the books' scripts.
 
-```
-## Pre-talk
-## Induction
-## Deepener
-## The work
-## Future pacing
-## Emergence        (wake tracks)
-## Into sleep       (sleep tracks, in place of Emergence)
-```
+## The fact that shapes a sleep track
 
-Headings and the header block are not spoken. Only the body text is rendered.
+Once someone is asleep they are very unlikely to benefit from suggestions
+(Y, p. 200). Sleep-learning is not a plan. So:
 
-## Pause markers
+- The work happens while the listener is drowsy but awake. **[ours]** It
+  starts by minute 8 and ends by minute 20 of a 30-minute track.
+- Everything after that has one job: letting them drift. Put nothing there
+  that they need to hear.
+- Never tell Alex or a listener that the track "works while you sleep".
 
-- Format: `[pause 3s]`, on its own line or at the end of a sentence. The
-  allowed range is 1 to 30 seconds.
-- The voice engine reads at its own speed: Alex 1 runs about 18.5 characters
-  a second, roughly conversational. The slow hypnotic pace comes from the
-  pauses, not from the voice. So pause generously.
-  - About 2 to 4 seconds after most sentences in the induction and deepener.
-  - 5 to 10 seconds after a key suggestion in The work.
-  - 15 to 30 seconds where the listener is asked to imagine or rehearse.
-- **Length math:** minutes = (spoken chars / 18.5 + total pause seconds) / 60.
-  For 20 minutes, aim for about 12,000 to 14,000 spoken characters and
-  7 to 9 minutes of total pause.
+And: trying to sleep keeps people awake (H, p. 12). Never order sleep or
+test for it. Give attention something gentle to rest on. Racing thoughts at
+bedtime are the usual problem, and pleasant, directed attention is the
+usual answer (Y, pp. 432-433).
 
-## The sections
+## Shape of a 30-minute sleep track
 
-**Pre-talk (about 1 min).**
-- What this track is for, in one or two plain sentences. Name the book here
-  once: "This session draws on the ideas in <title> by <author>."
-- The safety line (see safety.md).
-- Find a comfortable place to sit or lie down.
-- Hypnosis is a focused, relaxed state that they stay in control of, and they
-  can open their eyes at any time.
+`check_script.py` requires these H2 headings in this order. Headings and the
+header block are not spoken. Minutes are **[ours]**.
 
-**Induction (3 to 4 min).**
-- Progressive relaxation is the default: breath, then body regions top to
-  bottom.
-- An eye-fixation opening ("find a spot... let your eyelids grow heavy") is
-  fine.
-- Pace and lead: describe what is already true ("you can feel the weight of
-  your body on the chair"), then lead ("and as you notice that, your
-  shoulders can soften").
+| Section | Minutes | Job |
+|---|---|---|
+| `## Pre-talk` | 1 to 1.5 | What this is, the safety lines, permission |
+| `## Induction` | 4 | True things, then small steps into ease |
+| `## Deepener` | 2 | One slow sinking or drifting image |
+| `## The work` | 8 to 9 | One change, one or two stories, few suggestions |
+| `## Future pacing` | 2 | One real moment tomorrow, and how it feels |
+| `## Into sleep` | 11 to 13 | Words thin out, silence grows, then stop |
 
-**Deepener (2 to 3 min).**
-- A count down from 10 to 1 on a staircase, a path or an elevator. Pick one
-  image and keep it.
-- Every number gets a short suggestion of going deeper and a pause.
+A wake track (only when BRIEF.md asks) ends with `## Emergence` instead.
 
-**The work (8 to 10 min).** This is where the book lives.
-- Open with **the one change** from IDEAS.md, framed as something the
-  listener is already starting to move toward.
-- Then 3 to 5 of the core ideas. Each one gets three things:
-  1. a direct suggestion in plain words;
-  2. an image or metaphor, from the book's own picture where it has one,
-     described freshly;
-  3. a short rehearsal: the listener imagines a specific real moment
-     (tomorrow morning, the next time X happens) and acting on the idea.
-     Give 15 to 30 seconds of pause for it.
-- Repeat the central suggestion two or three times across the section, in
-  slightly different words each time. This repetition is technique, not
-  filler. Record it as kept in passes.json.
-- Optional anchor: a small physical cue (thumb and finger together) linked to
-  the state, which the listener can use later. One anchor per track at most.
+**Pre-talk.** Name the book once. Say the safety lines (safety.md) here,
+because a listener may never hear the end. Give permission to move, to skip
+anything that does not fit, and to fall asleep whenever it happens. Say that
+there will be long quiet stretches, so silence does not feel like a fault
+(Y, pp. 293, 316).
 
-**Future pacing (1 to 2 min).**
-- Walk through the next day or week with the change already in place.
-- Make it concrete and observable: what they see themselves doing, not
-  abstract feelings.
+**Induction.** Open with things already true: the bed, the dark, the breath.
+Then link one small suggestion to each (Y, pp. 294-295; H, pp. 15-16). Go
+from general to specific. Release effort: nothing to try, get right or
+remember (HW, pp. 52-53). A body scan is fine but optional; it suits people
+in pain badly (Y, p. 308).
 
-**Emergence (1 min), for wake tracks.**
-- Count up from 1 to 5. Suggest energy returning, then the eyes opening at 5,
-  wide awake, alert, refreshed.
-- Close with "wide awake" or an equivalent. A listener must never be left
-  drowsy on a wake track.
+**Deepener.** One image, slow and downward or drifting. Offer a way to swap
+it, because stairs, lifts and water bother some people (Y, pp. 314-315; HW,
+p. 59). Depth is not the goal; absorption is (Y, p. 314).
 
-**Into sleep (1 to 2 min), for sleep tracks.**
-- Let the suggestions settle as they drift into natural sleep.
-- Include the safety line: they will wake normally, and wake fully alert if
-  anything needs their attention.
-- Then fade with long pauses. No count-up.
+**The work.** This is where the book lives.
+- **One change per track.** One or two good stories and a few direct
+  suggestions beat a list of ideas (HW, pp. 28, 36). A book with seven ideas
+  is a series, not one track. **[ours]**
+- Order: story, then a bridge that says how it relates, then the direct
+  suggestion (H, p. 13; HW, pp. 36-38).
+- Choose a story whose shape matches the problem and already contains the
+  way out. Prefer real, ordinary things: tides, roots, a path worn by
+  walking (HW, pp. 35-36).
+- Say the core suggestion three or four times across the section, in
+  different words (H, p. 13).
+- Never order a problem away. Give a reason it can ease and something to do
+  instead (HW, p. 38).
+- Tie it to a feeling the listener already wants (H, pp. 13-14).
+- Finish the section with the core suggestion in its simplest form.
 
-## Language
+**Future pacing.** Use a cue that is certain to happen: "when you pick up
+your phone tomorrow, you..." (Y, pp. 272-273; H, pp. 31-32). Include one
+small snag and an easy recovery (H, pp. 547-548), then the good feeling
+after. Keep it calm: it is bedtime, not a pep talk. **[ours]**
 
-- **Second person, present tense, positive framing.** Say what to do, not
-  what to stop. "You breathe easily", not "you won't feel anxious". The mind
-  has to picture "anxious" to negate it. `check_script.py` flags "don't",
-  "won't", "never", "stop" and "no longer" inside The work.
-- **Permissive, not commanding** (the Ericksonian style). "You might notice...",
-  "you can let...", "perhaps you'll find...". It respects the listener and is
-  harder to resist.
-- **Linking words** carry the listener from one true thing to the next:
-  "and as...", "and while...", "the more... the more...".
-- **Sensory and concrete.** Name weight, warmth, sound, breath. Avoid abstract
-  self-help language ("abundance", "your highest self") unless the book
-  itself uses it, and then still prefer the concrete version.
-- **Short sentences in the induction**, longer flowing sentences in the
-  deepener and the work.
-- **Plain American English, no jargon.** The voice is Alex's clone, so it
-  should sound like him talking someone down gently, not like a meditation
-  app.
+**Into sleep.** **[ours]**, built from HW's slowing pace (p. 51) and H's sleep
+imagery (pp. 253-256).
+- Hand over: "nothing more to listen for", and the voice can become
+  background.
+- One quiet scene with slow natural motion and no plot. No new ideas.
+- No numbness, heaviness or stillness that is meant to last: a sleep track
+  has no ending that cancels it (Y, p. 229).
+- Sentences get shorter, and pauses go from about 10 seconds to 30.
+- The last 3 to 4 minutes are a few words between full pauses.
+- End on a soft image. No goodbye, count, thanks, website or call to action.
+- Never use: "wide awake", "open your eyes", counting up, "drift back up",
+  any rise in energy, alarms, storms, chases, or questions to solve.
 
-## Writing it for the ear
+## Wording
 
-Prepare the text for speech the way voiceover-batch step 7 does:
-- digits spelled out;
-- no abbreviations;
-- respell only names the voice gets wrong, with a source.
-- Count words for numbers: "ten... nine..." each on its own line, with a
-  pause marker.
-- No ellipses for timing. The TTS ignores them; use `[pause Ns]`.
+- **Calm certainty on the main suggestions.** Use "is", "will" and "begins
+  to". Hedges such as "perhaps", "maybe" and "might" weaken them (H, p. 12).
+- **Freedom about when and how.** "In your own time", "soon", "in its own
+  way" (H, p. 13). Be confident about the change and relaxed about the route.
+- Indirect wording is not stronger than direct. Hammond's review found no
+  advantage (H, pp. 23-25), and Yapko says neither is proven better
+  (Y, pp. 266-267). Use whichever is clearer.
+- **Do not assert what they feel.** You cannot see them. "You may notice
+  warmth, or coolness, or nothing at all" survives being wrong; "your hands
+  are warm" does not (Y, pp. 268, 295-296).
+- **Let them fill in the details.** "A place where you've felt safe" beats
+  describing a beach they may dislike (Y, pp. 268-270).
+- **Mostly positive wording.** Name what they do, not what they avoid. This
+  is clinical wisdom rather than proven (H, p. 14). Lines that release effort
+  are good: "you don't need to do anything" (H, p. 29).
+- **Every response is fine.** Wandering off, hearing half of it or shifting
+  position all count as doing it right (HW, pp. 27, 50).
+- **Offer more than pictures.** Some people do not visualize, so include
+  sound, touch and a sense of knowing (H, pp. 22-23).
+- **Stories are third person or clearly imagined.** Never "a client of mine"
+  or any invented experience: in Alex's voice that is a false claim. **[ours]**
+- Link with "and", "as" and "while". Write in breath-length phrases.
+- Plain words. No jargon, and no "highest self" or "abundance".
+
+## Pauses and length
+
+- Format: `[pause 3s]`, from 1 to 30 seconds.
+- Alex 1 reads at about 18.5 characters a second, a normal talking pace. The
+  voice cannot slow down or soften on cue, so phrase length and silence do
+  that job. HW treats tone as half the effect (pp. 39-41), so a sample must be
+  heard before a full render.
+- minutes = (spoken characters / 18.5 + pause seconds) / 60.
+- For 30 minutes: about 13,000 to 15,000 spoken characters plus 16 to 18
+  minutes of pause.
+- Typical pauses: 2 to 4 seconds in the induction, 4 to 6 in the deepener,
+  5 to 10 after a key suggestion, 10 to 30 in Into sleep.
+- Slow down gradually. No sudden jump from talk to long silence.
+
+## For the ear
+
+- Digits spelled out, no abbreviations, no ellipses (the voice ignores them).
+- Respell only names the voice gets wrong, with a source.
+- No hard, loud or comic words after the deepener.

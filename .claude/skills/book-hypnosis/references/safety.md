@@ -10,8 +10,13 @@
    "anytime".
 3. **Wake tracks:** the Emergence section counts up and contains "wide awake"
    (or "fully awake").
-4. **Sleep tracks:** the Into sleep section says they will wake "fully alert"
-   if anything needs their attention.
+4. **Sleep tracks:** the Pre-talk says they will wake normally and "fully
+   alert" if anything needs them, a bodily need included (Hammond, p. 253,
+   says to always include this). It goes at the START: by the end they may be
+   asleep.
+5. **Pre-talk, every track:** permission to skip anything that does not fit,
+   and to switch it off if something upsetting comes up (Yapko, pp. 220-222).
+   The checker looks for "switch it off", "turn it off" or "stop listening".
 
 ## Never
 
@@ -22,7 +27,7 @@
 - Weight, smoking, drinking or drug outcomes stated as promises or numbers
   ("you will lose 20 pounds"). A habit-support framing that is permissive and
   makes no promise is fine.
-- Age regression or "returning to" a past event, trauma work, or "recovered
+- Age regression or "returning to" a painful past event, trauma work, or "recovered
   memory". These belong with a licensed clinician. Further reading: American
   Society of Clinical Hypnosis, standards of training and practice
   (asch.net).
@@ -33,7 +38,19 @@
   agent (DRE #02244910), and a track that promises financial results in his
   voice is a compliance problem. Mindset and habit framing only.
 
-## Optional disclaimer line (written into the Drive file, not spoken)
+- Suggested amnesia ("you will forget this"), eye-lock or arm-lock tests,
+  fast breathing, or pushing through pain.
+- Invented clients or experiences told as true in Alex's voice.
+- "Learn while you sleep" claims (Yapko, p. 200: no benefit once asleep).
+
+Recalling an ordinary good memory ("a time you felt at ease") is fine.
+
+## Disclaimer
+
+Written into the Drive file on every script. Any public upload also needs it
+in the description. The books do not screen a stranger for you: Havens &
+Walters exclude psychosis (p. 25), and Hammond adds care with depression
+(pp. 445, 543).
 
 ```
 This recording is for relaxation and personal development. It is not
