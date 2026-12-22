@@ -10,6 +10,9 @@
 - --bed brown generates brown noise (no rights needed) under the voice.
 - --total N runs the bed on to N minutes after the voice, fading out over the
   last 10 minutes (or the last tenth, if shorter).
+- --tag slowly|softly|calm|whispers puts HeyGen's delivery tag in front of
+  every block, so the voice performs it that way. A tag lasts about 233
+  characters, so tagged blocks may be no longer than that.
 - --tempo 0.85 slows the speech (0.7 to 1.0), pitch unchanged. It is applied
   to the finished blocks, so changing it costs nothing; pauses keep their length.
 - --sample: a short test clip. Skips the full-track structure check only, and
@@ -31,6 +34,7 @@ import check_passes as cp  # noqa: E402
 
 USD_PER_CHAR = 4 / 1e6
 BROWN_DB = -20
+TAGS = ("slowly", "softly", "calm", "whispers")
 HAS_RB = " rubberband " in subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout
 MAX_USD = 1.00            # a 60-minute script is ~$0.20; over this is a bug
 SECTIONS = ["Pre-talk", "Induction", "Deepener", "The work", "Future pacing", "Emergence", "Into sleep"]
@@ -68,6 +72,8 @@ def main():
     total = float(a[a.index("--total") + 1]) if "--total" in a else None
     sample = "--sample" in a
     tempo = float(a[a.index("--tempo") + 1]) if "--tempo" in a else 1.0
+    tag = a[a.index("--tag") + 1] if "--tag" in a else None
+    if tag and tag not in TAGS: sys.exit(f"--tag must be one of {TAGS}")
     if not 0.7 <= tempo <= 1.0: sys.exit("--tempo must be 0.7 to 1.0")
     if total and not bed: sys.exit("--total needs --bed")
     if not sample:
@@ -81,6 +87,10 @@ def main():
     if errs: sys.exit("editing stages not complete, nothing rendered:\n  - " + "\n  - ".join(errs))
     text = open(src, encoding="utf-8").read()
     steps = plan(text)
+    if tag:
+        long = [v[:40] for k, v in steps if k == "say" and len(v) > 220]
+        if long: sys.exit(f"blocks over 220 characters lose the tag partway, add a pause: {long}")
+        steps = [(k, f"[{tag}] {v}" if k == "say" else v) for k, v in steps]
     chars = sum(len(v) for k, v in steps if k == "say")
     gaps = sum(v for k, v in steps if k == "gap")
     usd = chars * USD_PER_CHAR

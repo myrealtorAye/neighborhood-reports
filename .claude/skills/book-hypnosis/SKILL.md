@@ -207,6 +207,11 @@ python3 scripts/render_hypnosis.py HYPNOSIS-SCRIPT.md <outdir> --approved
   `--total 90` carries it on after the voice and fades it out over the last
   10 minutes. Alex's 90-minute format (Dec 22): about 30 minutes of voice,
   then the bed alone. Never more talking to fill the time.
+- `--tag slowly` (or `softly`) makes HeyGen perform the lines that way. Use
+  this for a slower voice, never `--tempo`: Alex heard the stretched version
+  as robotic (Dec 22). HeyGen's own `speed` setting is ignored on Alex 1.
+- Write passages of two or three sentences between pauses, up to 220
+  characters. One line per clip sounds like a list being read out.
 - `--sample` renders a clip of up to 1,500 characters without the full-track
   structure check. The editing stages still apply.
 - The renderer refuses if passes.json does not match the script's final text.
