@@ -13,7 +13,8 @@
 - --tag slowly|softly|calm|whispers puts HeyGen's delivery tag in front of
   every block, so the voice performs it that way. A tag lasts about 233
   characters, so tagged blocks may be no longer than that.
-- --tempo 0.85 slows the speech (0.7 to 1.0), pitch unchanged. It is applied
+- --tempo changes the speech speed (0.7 to 1.15), pitch unchanged. Below 1
+  sounds robotic (Alex, Dec 22); use --tag, then nudge up if too slow. It is applied
   to the finished blocks, so changing it costs nothing; pauses keep their length.
 - --sample: a short test clip. Skips the full-track structure check only, and
   caps the text at 1,500 characters. The editing stages still apply.
@@ -74,7 +75,7 @@ def main():
     tempo = float(a[a.index("--tempo") + 1]) if "--tempo" in a else 1.0
     tag = a[a.index("--tag") + 1] if "--tag" in a else None
     if tag and tag not in TAGS: sys.exit(f"--tag must be one of {TAGS}")
-    if not 0.7 <= tempo <= 1.0: sys.exit("--tempo must be 0.7 to 1.0")
+    if not 0.7 <= tempo <= 1.15: sys.exit("--tempo must be 0.7 to 1.15")
     if total and not bed: sys.exit("--total needs --bed")
     if not sample:
         r = subprocess.run([sys.executable, os.path.join(HERE, "check_script.py"), src, "--tempo", str(tempo)])
@@ -113,7 +114,7 @@ def main():
             if not (os.path.exists(p) and rec and rec.get("text") == rb.th(v)):
                 print(f"  render {n}: {v[:50]}...")
                 rb.render(v, p, vid)
-            if tempo < 1:
+            if tempo != 1:
                 slow = os.path.join(outdir, f"slow-{n:04d}.wav")
                 filt = f"rubberband=tempo={tempo}" if HAS_RB else f"atempo={tempo}"
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", p, "-af", filt,
